@@ -1,0 +1,12 @@
+{
+  "name": "flowstate",
+  "version": "4.0.0",
+  "private": true,
+  "description": "The last set of the day: twelve minutes of yoga before sleep, for male athletes.",
+  "scripts": {
+    "test": "node test/engine.test.js && node test/guide.test.js",
+    "motion": "node test/motion.report.js",
+    "start": "npx --yes serve .",
+    "voice": "node tools/voice.mjs"
+  }
+}
