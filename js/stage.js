@@ -1,6 +1,6 @@
 /* Language, themes, and live or still views of the body. One WebGL context draws them all in turn. */
 /* true on a normal website: no Claude account, so no AI guide, no calendar reading, and data stays in this browser */
-const HOSTED = !window.claude;
+const HOSTED = !window.claude && !/claude/.test(location.hostname);
 const LANG = { get k() { return STORE.s.main.lang || (/^vi/i.test(navigator.language) || /Ho_Chi_Minh|Saigon/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'vi' : 'en'); } };
 const t = (vi, en) => LANG.k === 'vi' ? vi : en, tx = p => p ? p[LANG.k === 'vi' ? 0 : 1] : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
