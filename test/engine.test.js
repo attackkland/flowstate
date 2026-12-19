@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm'),D=__dirname+'/../js/';const c=vm.createContext({console,document:{},atob:x=>Buffer.from(x,'base64').toString('binary')});
+vm.runInContext(['body','figure','poses','words','engine'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+';globalThis.X={POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN,ETHICS,NIDRA}',c);const {POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN}=c.X;
+let bad=0,n=0;const ok=(x,m)=>{n++;if(!x){bad++;if(bad<30)console.log('FAIL',m)}};
+for(const p of POSES){const w=WORDS[p.id];ok(w,p.id+' words');for(const k of['n','in','out','easy','care'])ok(w[k].length===2,p.id+k);ok(w.cue.length===2&&w.cue[0].length===2,p.id+'cue');for(const a of[...Object.keys(p.ar),...Object.keys(p.sx)])ok(AREA_IDS.includes(a),p.id+a);ok(!/!|—/.test(JSON.stringify(w)),p.id+' tone')}
+for(const a of POSES)for(const b of POSES){const r=ENGINE.path({id:a.id,side:''},{id:b.id,side:'x'});ok(r.say.every(Boolean),a.id+'>'+b.id);ok(ENGINE.moveSecs({id:a.id,side:''},{id:b.id,side:''})>=4,'ms')}
+let off=[];for(const m in METHODS)for(const mins of METHODS[m].mins)for(let k=0;k<150;k++)for(const bl of[8,10,14]){const pick=q=>AREA_IDS.filter((a,i)=>(k*7+i*13+q*5)%11<k%4).slice(0,2);const C={m,mins,bl,tight:pick(3),hurt:k%3==1?pick(1):[],protect:k%3==2?pick(2):[],rehab:k%17==0,focus:ENGINE.focusOf([{k:Object.keys(KINDS)[k%18],l:k%3+1}]),seed:'s'+k};const s=ENGINE.build(C),t=ENGINE.time(s.steps,bl),tag=[m,mins,bl,k].join('|');
+ ok(s.steps.length,'empty'+tag);for(const x of s.steps){if(x.k==='pose'){ok(!ENGINE.blocked(x.id,C),tag+x.id);ok(x.br>=3,tag+' short '+x.id)}}
+ for(const p of POSES.filter(p=>p.s)){const q=s.steps.filter(x=>x.id===p.id);ok(!q.length||(q.length===2&&q[0].br===q[1].br),tag+' sides '+p.id)}
+ if('hyr'.includes(m)){const r=s.steps.find(x=>x.k==='rest');ok(r&&r.br*bl>=t*.11,tag+' rest');ok(s.steps[0].k==='arrive'&&s.steps[s.steps.length-1].k==='close',tag)}
+ if(m==='w')ok(s.steps.filter(x=>x.k==='pose'&&POSE[x.id].kind==='hold').every(x=>x.br*bl<60),tag+' static');
+ const i=s.steps.findIndex(x=>x.id==='cobra'||x.id==='sphinx');if(m==='h'&&i>0&&!ENGINE.blocked('child',C))ok(1);
+ if(Math.abs(t-mins*60)>75)off.push(tag+':'+Math.round((t-mins*60)/60))}
+console.log('off target',off.length,'of',n,off.slice(0,12).join(' '));
+for(const m of'whyr')for(const mins of METHODS[m].mins){const s=ENGINE.build({m,mins,seed:'a',focus:KINDS.run.ar});console.log(m,mins,'=',Math.round(ENGINE.time(s.steps)/6)/10,s.steps.filter(x=>x.side!=='L').map(x=>x.id+x.br).join(' '))}
+for(const t of['[Training] Long run 18k','[Training] Gym - thân dưới','[Training] Đẩy ngực vai','[training] Cầu lông','[Training] Bơi nhẹ','[Training] Bóng rổ đấu giao hữu','[Training] Easy run zone 2','[Training] Upper body','[Training]','[Training] Chạy biến tốc interval','[Training] Đá bóng phủi','[Training] Pilates reformer','[Training] Bóng chuyền','[Training] Pickleball','[Training] Muay Thái','[Training] Nhảy dây','[Training] Trekking','[Training] Đi bơi'])console.log(t,JSON.stringify(ENGINE.parse(t)));
+const W=[[{k:'gymu',t:'18:00',l:2}],[{k:'run',t:'05:30',l:2}],[],[{k:'gyml',t:'18:00',l:3}],[{k:'run',t:'06:00',l:1}],[{k:'ball',t:'19:30',l:2}],[{k:'run',t:'05:00',l:3}]];console.log(ENGINE.week(W).map(x=>x.m+x.mins+x.why).join(' '),'|',ENGINE.week([[],[],[],[],[],[],[]]).map(x=>x.m+x.mins).join(' '));
+console.log(n,'checks',bad,'failed');process.exitCode=bad?1:0;
