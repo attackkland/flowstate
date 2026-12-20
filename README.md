@@ -71,7 +71,7 @@ The same code runs in both places.
 
 - `js/room.js` and `room/*.jpg`: the night apartment, built and lit in Blender with `tools/room.py` and `tools/city.py`, then packed by `tools/tex.py`.
 - `photos/`: real photos for the sets. Save one as `photos/<set id>.jpg`, then add its id to `PHOTOS` in `js/library.js`.
-- `js/music.js`: the person's own YouTube link, played in YouTube's visible player. Website only.
+- `js/music.js`: up to three saved YouTube links. The chosen one plays on the TV in the 3D room, and the room light follows colours taken from the stills YouTube publishes for that video. Website only.
 - A set is done with the phone on its side. If rotation is locked, a button turns the picture.
 
 ## Turn on Google sign-in
