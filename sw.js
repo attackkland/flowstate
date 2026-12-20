@@ -1,5 +1,5 @@
 /* Keeps the app usable without a connection. Network first, so a new version shows up at once; the copy is only a fallback. */
-const C = 'flowstate-5.0', CORE = ['./', 'app.css', 'manifest.webmanifest', 'sound/stream.mp3', ...['body', 'figure', 'poses', 'words', 'engine', 'store', 'stage', 'config', 'account', 'library', 'calendar', 'sound', 'guide', 'player', 'coach', 'app'].map(f => 'js/' + f + '.js')];
+const C = 'flowstate-7.2', CORE = ['./', 'app.css', 'manifest.webmanifest', 'sound/stream.mp3', 'room/city.jpg', 'room/walls.jpg', 'room/floor.jpg', ...['body', 'room', 'music', 'figure', 'poses', 'words', 'engine', 'store', 'stage', 'config', 'account', 'library', 'calendar', 'sound', 'guide', 'player', 'coach', 'app'].map(f => 'js/' + f + '.js')];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

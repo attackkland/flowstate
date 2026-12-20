@@ -67,6 +67,13 @@ The same code runs in both places.
 | AI guide | Hidden: it would need a server and an API key | Yes |
 | Spoken guidance | The device's own voice, or recordings in `voice/` | Claude voice, or recordings |
 
+## The apartment, photos and music
+
+- `js/room.js` and `room/*.jpg`: the night apartment, built and lit in Blender with `tools/room.py` and `tools/city.py`, then packed by `tools/tex.py`.
+- `photos/`: real photos for the sets. Save one as `photos/<set id>.jpg`, then add its id to `PHOTOS` in `js/library.js`.
+- `js/music.js`: the person's own YouTube link, played in YouTube's visible player. Website only.
+- A set is done with the phone on its side. If rotation is locked, a button turns the picture.
+
 ## Turn on Google sign-in
 
 There is no server. Data is kept in one hidden file in the person's own Google Drive, in the folder only this app can use.
