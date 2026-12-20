@@ -43,6 +43,8 @@ npm run motion
 | `sound/` | Four nature recordings |
 | `voice/` | The lines to record for a human voice; see below |
 | `js/coach.js` | The AI guide, Nhịp |
+| `js/library.js` | The ready-made sets and how they are grouped |
+| `js/account.js`, `js/config.js` | Optional Google sign-in for the website |
 | `js/store.js`, `js/stage.js`, `js/app.js` | Saved data, live views, screens |
 
 To change how the practice is worded, edit `js/words.js`. Each text is a pair: Vietnamese first, English second.
@@ -59,11 +61,24 @@ The same code runs in both places.
 |---|---|---|
 | Last set, 3D body, sounds, week, journal | Yes | Yes |
 | Install to the home screen, works offline | Yes | No |
-| Saved data | This browser only | Your account, across devices |
+| Saved data | This browser, or the person's own Google Drive once sign-in is turned on | Your Claude account, across devices |
 | Nightly reminder | Opens Google Calendar, filled in | One tap |
 | Read training from Google Calendar | No | Yes |
 | AI guide | Hidden: it would need a server and an API key | Yes |
 | Spoken guidance | The device's own voice, or recordings in `voice/` | Claude voice, or recordings |
+
+## Turn on Google sign-in
+
+There is no server. Data is kept in one hidden file in the person's own Google Drive, in the folder only this app can use.
+
+1. In https://console.cloud.google.com create a project, then enable the Google Drive API.
+2. Open Google Auth Platform and fill in the app name and emails. Audience: External, then publish it to production.
+3. Under Data access add the scopes `openid`, `email`, `profile` and `.../auth/drive.appdata`.
+4. Under Clients create one of type Web application.
+   Authorised redirect URI, exactly: `https://attackkland.github.io/flowstate/`
+5. Put the Client ID in `js/config.js`. It is public by design. Do not put the client secret anywhere in this repository.
+
+Until a Client ID is there, the sign-in button stays hidden.
 
 Never put an API key in these files, because anyone who opens the page can read it.
 
