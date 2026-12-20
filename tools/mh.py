@@ -1,7 +1,7 @@
 # shared: load the MakeHuman CC0 base mesh and shape targets
 import gzip,json,sys,os,functools
 import numpy as np
-ROOT=os.environ['MPFB']+'/src/mpfb/data/'
+ROOT=os.environ.get('MPFB','/home/claude/mh/mpfb2')+'/src/mpfb/data/'
 V=[];VT=[];F=[];FT=[];grp=None;EYE={}
 for l in open(ROOT+'3dobjs/base.obj'):
     p=l.split()
@@ -26,7 +26,7 @@ def both(P,path,w):
     for s in'lr': P+=w*tgt(path.replace('*',s))
 def body(g,mus,wt=0.,prop=.8,height=.25,cup=0.,firm=0.,extra=()):
     P=V.copy()
-    for e in('african','asian','caucasian'): P+=tgt(f'macrodetails/{e}-{g}-young')/3
+    for e,w in zip(('african','asian','caucasian'),(1/3,1/3,1/3) if g=='female' else (.1,.7,.2)): P+=w*tgt(f'macrodetails/{e}-{g}-young')
     for m,w in mus.items():
         for wn,ww in(('averageweight',1-wt),('minweight',wt)):
             if not w*ww: continue

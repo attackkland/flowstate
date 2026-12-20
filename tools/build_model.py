@@ -101,6 +101,11 @@ def fields(k):
         yf=nk[1]-.052+.085*np.clip(az/.085,0,1.5)**2; yb=nk[1]-.010+.045*np.clip(az/.085,0,1.5)**2; top=(yf*fr+yb*(1-fr))-y
         for s_ in'lr':
             a_,b_=j[s_+'-shoulder'],j[s_+'-elbow']; m=((z>0) if s_=='r' else (z<=0))&(warm>.1); L=np.linalg.norm(b_-a_); top=np.where(m,np.minimum(top,.50*L-((p-a_)@((b_-a_)/L))),top)
+        tee=(yf*fr+yb*(1-fr))-y
+        for s_ in'lr':
+            a_,b_,c_=j[s_+'-shoulder'],j[s_+'-elbow'],j[s_+'-hand']; m=((z>0) if s_=='r' else (z<=0))&(warm>.1); L=np.linalg.norm(b_-a_); L2=np.linalg.norm(c_-b_); u=sm(seg(p,a_,b_),.85,1.15); d=(seg(p,a_,b_)*L)*(1-u)+(L+seg(p,b_,c_)*L2)*u; tee=np.where(m,np.minimum(tee,L+L2-.012-d),tee)
+        tee=np.clip(np.where(hd_>.75,-.1,tee),-.1,.12)
+        for _ in range(5): tee=.5*tee+.5*(A@tee)
     top=np.where(hd_>.75,-.1,top); top=np.clip(top,-.1,.12)
     for _ in range(5): top=.5*top+.5*(A@top)
     leg=np.full(NB,-1.)
@@ -112,7 +117,9 @@ def fields(k):
     long_=np.minimum(wst,(tot*(.90 if fem else .93))-leg); short=np.minimum(wst,(tot*(.27 if fem else .40))-leg)
     if fem: topcut=np.minimum(top,y-(waist-.03))
     else: topcut=np.minimum(top,y-(hip[1]+.030))
-    f=lambda a:np.clip(a,-.1,.12); o=dict(top=f(topcut),long=f(long_),short=f(short)); 
+    f=lambda a:np.clip(a,-.1,.12); o=dict(top=f(topcut),long=f(long_),short=f(short))
+    if not fem: o['tee']=f(np.minimum(tee,y-(hip[1]+.004)))
+
     for n in o:
         for _ in range(4): o[n]=.6*o[n]+.4*(A@o[n])
     o['wst']=np.clip(wst,0,.12); o['waist']=waist; return o
@@ -137,9 +144,9 @@ def clip(fs):
 def dress(k,kind,C0):
     # cloth bridges hollows and never goes inside the body
     P=B[k]; j=J[k]; p=P; x,y,z=p.T; fem=k[0]=='f'; b=P.copy(); m=sm(C0,-.015,.01)[:,None]
-    it=10 if kind!='top' else 14
+    it=10 if kind not in('top','tee') else 14
     for _ in range(it): b=b+m*.55*(A@b-b)
-    if kind!='top':
+    if kind not in('top','tee'):
         # cloth spans the cleft behind and the crease in front instead of sinking in
         hy=j['l-upper-leg'][1]; ch=((1-sm(np.abs(z),.045,.085))*sm(y,hy-.13,hy-.06)*(1-sm(y,hy+.08,hy+.14)))[:,None]; idx=np.where((y>hy-.2)&(y<hy+.2)&(np.abs(z)<.16)&(warm<.3))[0]; tg=np.where(ch[:,0]>.001)[0]
         ar=np.zeros(NB); cr=np.linalg.norm(np.cross(b[tri[:,1]]-b[tri[:,0]],b[tri[:,2]]-b[tri[:,0]]),axis=1)
@@ -163,8 +170,9 @@ def dress(k,kind,C0):
     if not fem:
         hip=j['l-upper-leg'][1]
         if kind=='top': loose=.004+.010*(1-sm(y,hip+.0,j['l-shoulder'][1]-.12))*(1-sm(warm,.1,.5))+.004*sm(warm,.8,.98)
+        elif kind=='tee': loose=.0045+.013*(1-sm(y,hip+.0,j['l-shoulder'][1]-.10))*(1-sm(warm,.1,.5))+.0035*sm(warm,.6,.98)
         elif kind=='short':
-            t=1-sm(y,j['l-knee'][1]+.04,hip+.05); loose=.003+.020*t*sm(np.abs(y-hip),0,.25)
+            t=1-sm(y,j['l-knee'][1]+.04,hip+.05); loose=.003+.028*t*sm(np.abs(y-hip),0,.25)
         else: loose=.004+.006*(1-sm(y,j['l-ankle'][1]+.05,hip))
         for _ in range(3): loose=.5*loose+.5*(A@loose)
     if fem:
@@ -172,9 +180,9 @@ def dress(k,kind,C0):
         if kind=='top': loose=-.0022*(1-sm(y0,wa-.016,wa+.004))
         else: loose=.0016*sm(y0,wa-.05,wa-.03)
     return q+n*(loose)[:,None]
-FD={g:fields(g+'1') for g in'fm'}; GAR={}
+KINDS={'f':('top','long','short'),'m':('top','long','short','tee')}; FD={g:fields(g+'1') for g in'fm'}; GAR={}
 for g in'fm':
-    for kind in('top','long','short'):
+    for kind in KINDS[g[0]]:
         fs=FD[g][kind]; ij,t,T=clip(fs); GAR[g+kind]=(ij,t,T,fs); print(g+kind,'verts',len(ij),'tris',len(T))
 # ---- hairlines (metres above the line)
 def hairline(k,fem):
@@ -200,7 +208,7 @@ def ao(P):
     return .5*o+.5*(A@o)
 AO={g:ao(B[g+'1']) for g in'fm'}
 from PIL import Image
-SKT={'f':'young_caucasian_female/textures/young_lightskinned_female_diffuse.png','m':'young_caucasian_male/textures/young_lightskinned_male_diffuse.png'}; ASSETS=os.environ['MHASSETS']+'/skins/'; TINT={}
+SKT={'f':'young_caucasian_female/textures/young_lightskinned_female_diffuse.png','m':'young_asian_male/textures/young_lightskinned_male_diffuse3.png'}; ASSETS=os.environ['MHASSETS']+'/skins/'; TINT={}
 for g in'fm':
     im=np.asarray(Image.open(ASSETS+SKT[g]).convert('RGB')).astype(float)/255; h,w,_=im.shape; acc=np.zeros((NB,3)); cn=np.zeros(NB); uv=VT[np.array(FT)]; px=np.clip((uv[...,0]*w).astype(int),0,w-1); py=np.clip(((1-uv[...,1])*h).astype(int),0,h-1)
     np.add.at(acc,Fq.ravel(),im[py,px].reshape(-1,3)); np.add.at(cn,Fq.ravel(),1); c=acc/cn[:,None]; fc=np.where(W[:,bi['head']]>.8)[0]; med=np.median(c[fc],0); TINT[g]=np.clip(c/med,0,1.99); print('tint',med,np.percentile(TINT[g][fc],[2,50,98],axis=0).round(2).tolist())
@@ -227,14 +235,14 @@ out={'bones':BN,'n':NB,'f':u16(planar(Fq)),'bi':u8(planar(idx)),'bw':u8(planar(q
 for g in'fm':
     f=FD[g]; o=out['sex'][g]={'hair':i8(HAIR[g]*1600),'ao':u8(AO[g]*255),'tint':u8(planar(TINT[g]*128)),'curl':sparse(MORPH[g][0],2500),'lid':sparse(MORPH[g][1][:NB],8000),'llid':i8(planar(MORPH[g][1][LV]*8000)),'gar':{}}
     ws=f['wst']
-    for kind in('top','long','short'):
+    for kind in KINDS[g[0]]:
         ij,t,T,fs=GAR[g+kind]; fv=fs[ij[:,0]]*(1-t)+fs[ij[:,1]]*t; wv=ws[ij[:,0]]*(1-t)+ws[ij[:,1]]*t; sub=np.packbits(fs>.014,bitorder='little')
         o['gar'][kind]={'i':u16(ij[:,0]),'j':u16(ij[:,1]),'t':u8(t*255),'tri':u16(planar(T)),'e':u8(fv*2000),'w':u8(wv*2000),'hide':b64(sub)}
 for k in VAR:
     g=k[0]; P=B[k]; Sb=S@P; o=out['bodies'][k]={'J':{n:[round(float(c),4) for c in a] for n,a in J[k].items()},'h':round(float(P[:,1].max()),3),'p':i16(planar(P)),'lash':i16(planar(RAW[k][LV])),'gar':{}}
     for s in'lr':
         vs=RAW[k][list(range(14598,14670)) if s=='l' else list(range(14670,14742))]; c=(vs.max(0)+vs.min(0))/2; o['eye'+s]=[round(float(v),4) for v in c]+[round(float(np.median(np.linalg.norm(vs-c,axis=1))),4)]
-    for kind in('top','long','short'):
+    for kind in KINDS[g[0]]:
         ij,t,T,fs=GAR[g+kind]; C=S@dress(k,kind,FD[g][kind][:NB]); d=C-Sb; dv=d[ij[:,0]]*(1-t)[:,None]+d[ij[:,1]]*t[:,None]; o['gar'][kind]=i8(planar(dv*4000))
 js='/* Bodies, clothes and morphs built with Blender from the MakeHuman base mesh and assets (CC0). Six bodies, one topology. Generated by tools/build_model.py. */\nconst BODY='+json.dumps(out,separators=(',',':'))+';\n'
 open(OUT,'w').write(js); print('size',len(js),'gz',len(gzip.compress(js.encode())))
