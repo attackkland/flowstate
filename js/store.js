@@ -19,6 +19,7 @@ const STORE = (() => {
   const dirty = {};                   /* fields changed on this device before the first read answered */
   const LISTS = ['days', 'sessions', 'tests', 'ft', 'chat'];
   try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw), b = blank(); S = Object.assign(b, o, { main: upgrade(Object.assign(b.main, o.main)) }); } } catch (e) { }
+  for (const k in S.gone) if (S.gone[k] === 1) S.gone[k] = Date.now(); /* older copies did not note when something was deleted */
   const hadLocal = S.main.at > 0;
   const local = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const emit = () => subs.forEach(f => f());
@@ -84,8 +85,8 @@ const STORE = (() => {
     get s() { return S; }, get status() { return db ? status : 'local'; },
     on: f => { subs.add(f); }, connect,
     main(patch) { Object.assign(S.main, patch, { at: Date.now() }); if (!db) Object.assign(dirty, patch, { at: S.main.at }); local(); push('main', clean(S.main)); emit(); },
-    put(L, id, v) { S[L][id] = Object.assign({}, v, { at: v.at || Date.now() }); delete S.gone[L + '/' + id]; local(); push('lists/' + L + '/' + id, clean(S[L][id])); emit(); },
-    del(L, id) { const old = S[L][id]; delete S[L][id]; S.gone[L + '/' + id] = 1; local(); push('lists/' + L + '/' + id, null); emit(); return old; },
+    put(L, id, v) { S[L][id] = Object.assign({}, v, { at: S.gone[L + '/' + id] ? Date.now() : v.at || Date.now() }); delete S.gone[L + '/' + id]; local(); push('lists/' + L + '/' + id, clean(S[L][id])); emit(); },
+    del(L, id) { const old = S[L][id]; delete S[L][id]; S.gone[L + '/' + id] = Date.now(); local(); push('lists/' + L + '/' + id, null); emit(); return old; },
     dump: () => JSON.stringify(S, null, 1),
     restore(txt) {
       const o = JSON.parse(txt); if (!o || typeof o !== 'object' || !o.main || !o.sessions) throw new Error('format');
@@ -93,6 +94,17 @@ const STORE = (() => {
       for (const L of LISTS) for (const id in o[L] || {}) { if (!/^[\w.~:@+-]{1,100}$/.test(id)) continue; S[L][id] = clean(o[L][id]); delete S.gone[L + '/' + id]; push('lists/' + L + '/' + id, S[L][id]); }
       local(); emit();
     },
-    wipe() { for (const L of LISTS) for (const id in S[L]) push('lists/' + L + '/' + id, null); S = blank(); S.main.at = Date.now(); local(); push('main', clean(S.main)); emit(); }
+    wipe() { for (const L of LISTS) for (const id in S[L]) push('lists/' + L + '/' + id, null); const g = S.gone, n = Date.now(); for (const L of LISTS) for (const id in S[L]) g[L + '/' + id] = n; S = blank(); S.gone = g; S.main.at = n; local(); push('main', clean(S.main)); emit(); },
+    /* used by the Google account on the website: newest version of each entry wins, and a deletion beats anything older than it */
+    pack: () => JSON.stringify(S), ping: emit,
+    merge(r, first) {
+      if (!r || typeof r !== 'object' || !r.main) return; const b = blank();
+      if ((first && r.main.ready) || (r.main.at || 0) > (S.main.at || 0)) S.main = upgrade(Object.assign(b.main, clean(r.main)));
+      for (const k in r.gone || {}) S.gone[k] = Math.max(S.gone[k] || 0, +r.gone[k] || 0);
+      for (const L of LISTS) { for (const id in r[L] || {}) { const v = r[L][id]; if (v && /^[\w.~:@+-]{1,100}$/.test(id) && (!S[L][id] || (v.at || 0) > (S[L][id].at || 0))) S[L][id] = clean(v); } for (const id in S[L]) if ((S.gone[L + '/' + id] || 0) >= (S[L][id].at || 0) && S.gone[L + '/' + id]) delete S[L][id]; }
+      local(); emit();
+    },
+    /* someone else signed in on this device: put the previous person's copy aside, never mix two people */
+    swap(id) { try { localStorage.setItem(KEY + '.' + id, JSON.stringify(S)); } catch (e) { } S = blank(); local(); }
   };
 })();
