@@ -1,6 +1,6 @@
 /* Up to three YouTube links, kept for every night. The one you pick plays on the television in the room and lends the room its colours. Website only. */
 const MUSIC = (() => {
-  const on = HOSTED, M = () => STORE.s.main; let api = null, pl = null, box = null, seq = 0, cur = null, muted = false, playing = false, fronted = 0, hues = null, huesOf = '', glow = [.05, .05, .06], side = 0;
+  const on = HOSTED, M = () => STORE.s.main; let api = null, pl = null, box = null, seq = 0, cur = null, muted = false, playing = false, fronted = 0, hues = null, huesOf = '', glow = [.05, .05, .06];
   function read(x) {
     x = String(x || '').trim(); if (!/^https?:/.test(x)) x = 'https://' + x; let u; try { u = new URL(x); } catch (e) { return null; } const h = u.hostname.replace(/^(www|m|music)\./, ''); let v = '';
     if (h === 'youtu.be') v = u.pathname.slice(1); else if (h === 'youtube.com' || h === 'youtube-nocookie.com') v = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/) || [])[1] || ''; else return null;
@@ -10,7 +10,7 @@ const MUSIC = (() => {
   const same = (a, b) => !!a && !!b && a.v === b.v && a.l === b.l, list = () => { const m = M(); return m.ytl && m.ytl.length ? m.ytl : m.yt ? [m.yt] : []; }, pic = (v, f = 'mqdefault') => `https://i.ytimg.com/vi/${v}/${f}.jpg`;
   const fail = m => { if (box) { box.innerHTML = `<p>${m}</p>`; playing = false; } };
   function start(host) {
-    const y = M().yt; stop(); if (!on || !y) return; const me = ++seq; cur = y; muted = false; side = 0; FIG.setTv({ col: [0, 0, 0] }); box = document.createElement('div'); box.className = 'yt'; box.innerHTML = '<div></div>'; if (y.v) { box.style.backgroundImage = `url(${pic(y.v)})`; tint(y.v); } host.append(box);
+    const y = M().yt; stop(); if (!on || !y) return; const me = ++seq; cur = y; muted = false; FIG.setTv({ col: [0, 0, 0] }); box = document.createElement('div'); box.className = 'yt'; box.innerHTML = '<div></div>'; if (y.v) { box.style.backgroundImage = `url(${pic(y.v)})`; tint(y.v); } host.append(box);
     load().then(() => { if (me !== seq || !box) return; pl = new YT.Player(box.firstChild, { host: 'https://www.youtube-nocookie.com', width: 640, height: 360, videoId: y.v || undefined, playerVars: Object.assign({ autoplay: 1, playsinline: 1, rel: 0, controls: 1, origin: location.origin }, y.l ? { listType: 'playlist', list: y.l } : y.v ? { loop: 1, playlist: y.v } : {}), events: {
       onReady: e => { if (me !== seq) return; e.target.setVolume(Math.round(M().bv * 100)); muted ? e.target.mute() : e.target.unMute(); e.target.playVideo(); /* some phones only start a video you touch yourself: then the television comes forward so you can */ setTimeout(() => { if (me === seq && !playing && box && !held) front(3600); }, 4500); },
       onStateChange: e => { if (me !== seq) return; const was = playing; playing = e.data === 1 || e.data === 3; if (e.data === 1) { if (!was && fronted > 1000) front(0); try { const v = pl.getVideoData().video_id; if (v) tint(v); } catch (x) { } } },
@@ -25,7 +25,7 @@ const MUSIC = (() => {
   function place(b) {
     if (!box) return; if (!b) { box.style.opacity = 0; return; } const q = b.q, [a0, a1, a2, a3] = q, w = 640, h = 360, sx = a0[0] - a1[0] + a2[0] - a3[0], sy = a0[1] - a1[1] + a2[1] - a3[1], x1 = a1[0] - a2[0], x2 = a3[0] - a2[0], y1 = a1[1] - a2[1], y2 = a3[1] - a2[1], k = x1 * y2 - x2 * y1; if (Math.abs(k) < 1) return;
     const g = (sx * y2 - x2 * sy) / k, i = (x1 * sy - sx * y1) / k, m = [(a1[0] - a0[0] + g * a1[0]) / w, (a1[1] - a0[1] + g * a1[1]) / w, 0, g / w, (a3[0] - a0[0] + i * a3[0]) / h, (a3[1] - a0[1] + i * a3[1]) / h, 0, i / h, 0, 0, 1, 0, a0[0], a0[1], 0, 1];
-    box.style.transform = `matrix3d(${m.map(v => +v.toFixed(7)).join()})`; box.style.opacity = 1; side = b.s;
+    box.style.transform = `matrix3d(${m.map(v => +v.toFixed(7)).join()})`; box.style.opacity = 1;
   }
   /* A web page may not look inside YouTube's player. YouTube does publish a few still frames from along each video: the room takes its colours from those, at the place the video has reached. */
   function tint(v) {
