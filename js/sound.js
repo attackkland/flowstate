@@ -48,7 +48,7 @@ const AUDIO = (() => {
   function still(secs = 4) { seq++; const o = cur; cur = null; clearInterval(timer); if (ac) drop(o, secs); }
   /* how present the bed is right now, 0 to 1 */
   function arc(v, secs = 4) { if (!G || (Math.abs(v - arcV) < .01 && arc.set)) return; arc.set = 1; arcV = v; to(G.arc.gain, v, secs); }
-  const level = () => { if (G) to(G.vol.gain, vol(M().bv), .3); };
+  const level = () => { if (G) to(G.vol.gain, hushed ? 0 : vol(M().bv), .3); }; let hushed = false; const quiet = v => { hushed = !!v; level(); };
   /* the bed rises a little with the breath in and sinks with the breath out */
   const breath = v => { if (ok()) G.wave.gain.setTargetAtTime(.8 + .4 * v, ac.currentTime, .35); };
   let talking = 0; const duck = on => { if (on) talking++; else talking = Math.max(0, talking - 1); if (G) to(G.duck.gain, talking ? .42 : 1, talking ? .5 : 2.2); };
@@ -96,15 +96,15 @@ const AUDIO = (() => {
     const m = M(), c = (a, o, on) => `<div class="chips">${o.map(([v, n]) => `<button data-s="${a}" data-v="${v}" aria-pressed="${String(v) === String(on)}">${n}</button>`).join('')}</div>`;
     return `<div class="snd"><section><h3>${t('Nền', 'Background')}</h3>${c('bed', Object.entries(BEDS).map(([k, n]) => [k, tx(n)]), m.bed)}${m.bed === 'warm' ? c('tune', [[440, t('440 Hz, thường gặp', '440 Hz, the usual')], [432, t('432 Hz, trầm hơn một chút', '432 Hz, slightly lower')]], m.tune) + `<p class="soft">${t('Chọn theo tai bạn. Chưa có bằng chứng chắc chắn là tần số nào chữa lành hơn.', 'Let your ear choose. There is no solid evidence that either one heals.')}</p>` : ''}
       ${m.bed === 'none' && !m.yt ? '' : `<label class="rng" for="bv"><span>${t('Độ to của nền', 'Background level')}</span><input type="range" id="bv" min="0" max="100" step="5" value="${Math.round(m.bv * 100)}"></label>`}</section>
-      ${MUSIC.panel()}<section><h3>${t('Lời dẫn', 'Guidance')}</h3>${c('talk', [[0, t('Không', 'None')], [1, t('Ít', 'A little')], [2, t('Vừa', 'Some')], [3, t('Nhiều', 'More')]], talk())}<p class="soft">${[t('Chỉ có chữ trên màn hình.', 'Only words on the screen.'), t('Vào thế, một câu, rồi im.', 'Into the posture, one line, then silence.'), t('Lời ở đầu mỗi thế, rồi im lâu.', 'Words early in each posture, then a long silence.'), t('Thêm vài câu nhắc trong lúc im.', 'A few reminders inside the silence.')][talk()]}</p></section>
+      <section class="ytp"></section><section><h3>${t('Lời dẫn', 'Guidance')}</h3>${c('talk', [[0, t('Không', 'None')], [1, t('Ít', 'A little')], [2, t('Vừa', 'Some')], [3, t('Nhiều', 'More')]], talk())}<p class="soft">${[t('Chỉ có chữ trên màn hình.', 'Only words on the screen.'), t('Vào thế, một câu, rồi im.', 'Into the posture, one line, then silence.'), t('Lời ở đầu mỗi thế, rồi im lâu.', 'Words early in each posture, then a long silence.'), t('Thêm vài câu nhắc trong lúc im.', 'A few reminders inside the silence.')][talk()]}</p></section>
       <section><h3>${t('Chuông khi đổi thế', 'Bell between postures')}</h3>${c('bell', [[1, t('Có', 'On')], [0, t('Không', 'Off')]], m.sound ? 1 : 0)}</section></div>`;
   }
   /* host: the element holding the panel. after: called when something changed */
   function wire(host, after) {
-    const redraw = () => { const a = document.activeElement, k = a && a.dataset ? [a.dataset.s, a.dataset.v] : []; host.innerHTML = panel(); const f = k[0] && host.querySelector(`[data-s="${k[0]}"][data-v="${k[1]}"]`); if (f) f.focus(); };
-    host.innerHTML = panel(); wake();
-    host.addEventListener('click', e => { const y = e.target.closest('[data-y]'); if (y) { e.stopPropagation(); if (MUSIC.act(y.dataset.y, host)) { bed(); redraw(); after && after('yt'); } return; } const b = e.target.closest('[data-s]'); if (!b) return; const v = b.dataset.v; e.stopPropagation(); wake(); ({ bed: () => { STORE.main({ bed: v }); bed(); arc(1, 2); }, tune: () => { STORE.main({ tune: +v }); bed(); }, talk: () => { STORE.main(+v ? { voice: true, talk: +v } : { voice: false }); if (!+v) hush(); }, bell: () => { STORE.main({ sound: !!+v }); if (+v) bowl(.6); } })[b.dataset.s](); redraw(); after && after(b.dataset.s); });
+    const tube = () => MUSIC.mount(host.querySelector('.ytp'), () => { bed(); redraw(); after && after('yt'); }), redraw = () => { const a = document.activeElement, k = a && a.dataset ? [a.dataset.s, a.dataset.v] : []; host.innerHTML = panel(); tube(); const f = k[0] && host.querySelector(`[data-s="${k[0]}"][data-v="${k[1]}"]`); if (f) f.focus(); };
+    host.innerHTML = panel(); tube(); wake();
+    host.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; const v = b.dataset.v; e.stopPropagation(); wake(); ({ bed: () => { STORE.main({ bed: v }); bed(); arc(1, 2); }, tune: () => { STORE.main({ tune: +v }); bed(); }, talk: () => { STORE.main(+v ? { voice: true, talk: +v } : { voice: false }); if (!+v) hush(); }, bell: () => { STORE.main({ sound: !!+v }); if (+v) bowl(.6); } })[b.dataset.s](); redraw(); after && after(b.dataset.s); });
     host.addEventListener('input', e => { if (e.target.id !== 'bv') return; M().bv = e.target.value / 100; level(); MUSIC.level(); }); host.addEventListener('change', e => { if (e.target.id === 'bv') STORE.main({ bv: e.target.value / 100 }); });
   }
-  return { wake, cast, say, hush, bowl, won, air, canSpeak, bed, still, arc, level, breath, secs, talk, wire, get talking() { return talking > 0; }, _: () => ({ ac, G, cur, arcV }) };
+  return { quiet, wake, cast, say, hush, bowl, won, air, canSpeak, bed, still, arc, level, breath, secs, talk, wire, get talking() { return talking > 0; }, _: () => ({ ac, G, cur, arcV }) };
 })();
