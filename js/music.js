@@ -1,0 +1,21 @@
+/* Your own music from YouTube, website only. YouTube's rules: the player stays visible, at least 200 by 200, and stops with the screen. */
+const MUSIC = (() => {
+  const on = HOSTED, M = () => STORE.s.main; let api = null, pl = null, box = null, seq = 0;
+  function read(x) {
+    x = String(x || '').trim(); if (!/^https?:/.test(x)) x = 'https://' + x; let u; try { u = new URL(x); } catch (e) { return null; } const h = u.hostname.replace(/^(www|m|music)\./, ''); let v = '';
+    if (h === 'youtu.be') v = u.pathname.slice(1); else if (h === 'youtube.com' || h === 'youtube-nocookie.com') v = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/) || [])[1] || ''; else return null;
+    v = /^[\w-]{11}$/.test(v) ? v : ''; let l = u.searchParams.get('list') || ''; l = /^(PL|OL|UU|FL)[\w-]{8,}$/.test(l) ? l : ''; return v || l ? { v, l } : null;
+  }
+  const load = () => api || (api = new Promise((ok, no) => { if (window.YT && YT.Player) return ok(); const was = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { was && was(); ok(); }; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; s.remove(); no(); }; document.head.append(s); setTimeout(no, 12000); }));
+  const fail = m => { if (box) box.innerHTML = `<p>${m}</p>`; };
+  function start(host) {
+    const y = M().yt; stop(); if (!on || !y) return; const me = ++seq; box = document.createElement('div'); box.className = 'yt'; box.innerHTML = '<div></div>'; host.append(box);
+    load().then(() => { if (me !== seq || !box) return; pl = new YT.Player(box.firstChild, { host: 'https://www.youtube-nocookie.com', width: 200, height: 200, videoId: y.v || undefined, playerVars: Object.assign({ playsinline: 1, rel: 0, controls: 1, origin: location.origin }, y.l ? { listType: 'playlist', list: y.l } : y.v ? { loop: 1, playlist: y.v } : {}), events: { onReady: e => { if (me !== seq) return; e.target.setVolume(Math.round(M().bv * 100)); e.target.playVideo(); }, onError: () => fail(t('Video này không cho phát ngoài YouTube. Chọn bài khác nhé.', 'This video cannot play outside YouTube. Pick another.')) } }); }, () => { if (me === seq) fail(t('Chưa mở được YouTube. Kiểm tra mạng.', 'Could not reach YouTube. Check your connection.')); });
+  }
+  const call = (f, ...a) => { try { pl && pl[f] && pl[f](...a); } catch (e) { } };
+  function stop() { seq++; call('destroy'); pl = null; if (box) box.remove(); box = null; }
+  const panel = () => !on ? '' : `<section><h3>${t('Nhạc từ YouTube', 'Music from YouTube')}</h3>${M().yt ? `<p>${t('Đã nối. Nhạc chạy khi vào hiệp, trong ô nhỏ ở góc.', 'Connected. It plays during a set, in a small corner player.')}</p><div class="chips"><button data-y="off">${t('Bỏ nhạc này', 'Remove')}</button></div>` : `<label class="f" for="yt">${t('Dán link video hoặc playlist', 'Paste a video or playlist link')}<input id="yt" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..."></label><p class="err" role="alert"></p><div class="chips"><button data-y="on">${t('Nối nhạc', 'Connect')}</button><a class="lnk" href="https://www.youtube.com/results?search_query=${encodeURIComponent('lofi chill night no ads')}" target="_blank" rel="noopener">${t('Tìm trên YouTube', 'Search YouTube')}</a></div>`}<p class="soft">${t('YouTube bắt ô phát phải hiện và sẽ dừng khi tắt màn hình. Có thể có quảng cáo.', 'YouTube requires the player to stay visible and stops when the screen is off. Ads may play.')}</p></section>`;
+  /* returns true when something changed */
+  function act(k, host) { if (k === 'off') { STORE.main({ yt: null, bed: M().bed === 'none' ? 'stream' : M().bed }); stop(); return true; } const y = read(host.querySelector('#yt').value); if (!y) { host.querySelector('.err').textContent = t('Link này chưa đúng. Cần link video hoặc playlist công khai của YouTube.', 'That link does not work. Use a public YouTube video or playlist.'); return false; } STORE.main({ yt: y, bed: 'none' }); return true; }
+  return { on, read, start, stop, panel, act, pause: () => call('pauseVideo'), play: () => call('playVideo'), level: () => call('setVolume', Math.round(M().bv * 100)), get live() { return !!box; } };
+})();

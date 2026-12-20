@@ -130,3 +130,11 @@ const ENGINE = (() => {
   function primer(list, h, done) { const x = list.filter(x => x.t && hm(x.t) > h && hm(x.t) - h <= 2.5).sort((a, b) => hm(a.t) - hm(b.t))[0]; return x && !done.includes('w') ? { m: 'w', mins: hm(x.t) - h < .5 ? 6 : 10, why: 'before', f: focusOf([x]), next: x } : null; }
   return { build, week, primer, ends, parse, path, moveSecs, staySecs, time, settle, blocked, swaps, neutral, focusOf, load, hm };
 })();
+
+/* every shape the body passes through from one posture to the next. Changing the front leg in a lunge goes through hands and knees, as a person would: nobody swaps both legs at once. */
+function WAY(from, prev, next, via) {
+  const keys = [from], part = [], N = (q, f) => f ? FIG.mirror(q) : q; let last = null;
+  via.forEach((n, i) => { const f = i === 0 ? (prev ? prev.f : next.f) : next.f; for (const k of (i && ROUTE[via[i - 1] + '>' + n]) || []) { keys.push(N(THROUGH[k], f)); part.push(i); } keys.push(N(NEUTRAL[n], f)); part.push(i); last = { n, f }; });
+  if (last && last.n === 'hk' && last.f !== next.f && next.m && next.m.s && ENGINE.neutral(next.m.id) === 'hk') { const i = via.length - 1; keys.push(N(NEUTRAL.table, next.f), N(NEUTRAL.hk, next.f)); part.push(i, i); }
+  keys.push(next.A); part.push(via.length); return { keys: FIG.align(keys), part };
+}

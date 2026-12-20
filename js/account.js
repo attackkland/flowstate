@@ -31,7 +31,7 @@ const ACCOUNT = (() => {
   }
   async function run() {
     let first = false;
-    if (fresh) { const u = await (await call('oauth2/v3/userinfo')).json(); if (!u.sub) throw new Error('user'); const old = localStorage.getItem(KEY + '.owner'); first = old !== u.sub; if (old && first) STORE.swap(old); localStorage.setItem(KEY + '.owner', u.sub); keep({ sub: u.sub, email: u.email || '', name: u.name || '' }); fresh = false; }
+    if (fresh) { const u = await (await call('oauth2/v3/userinfo')).json(); if (!u.sub) throw new Error('user'); const old = localStorage.getItem(KEY + '.owner'); first = old !== u.sub; if (old && first) STORE.swap(old); localStorage.setItem(KEY + '.owner', u.sub); keep({ sub: u.sub, email: u.email || '', name: u.name || '', given: u.given_name || '' }); fresh = false; }
     const f = await find(), r = f ? await (await call('drive/v3/files/' + f.id + '?alt=media')).json().catch(() => null) : null; if (r) STORE.merge(r, first);
     const x = STORE.pack(); if (!r || JSON.stringify(r) !== x) await upload(f && f.id, x); sent = x; keep({ last: Date.now(), todo: false });
   }

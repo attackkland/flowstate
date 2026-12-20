@@ -48,7 +48,7 @@ const FIG = (() => {
   /* ---- poses: left and right filled in from symmetric shorthand. f foot, t toes, k knee, h wrist, e elbow, d fingers, n palm faces */
   const flip = v => v && [v[0], v[1], -v[2]], PARTS = 'ftkhedn';
   function full(s) {
-    const o = Object.assign({ P: [0, 0, 0, 0] }, s); o.C = o.C || o.P; o.H = o.H || o.C;
+    const o = Object.assign({ P: [0, 0, 0, 0] }, s); delete o.st; o.C = o.C || o.P; o.H = o.H || o.C;
     for (const k of PARTS) { o['r' + k] = o['r' + k] || o[k]; o['l' + k] = o['l' + k] || flip(o[k]); }
     const p4 = a => [a[0] || 0, a[1] || 0, a[2] || 0, a[3] || 0]; o.P = p4(o.P); o.C = p4(o.C); o.H = p4(o.H);
     const F = frame([0, o.P[1], 0])[0];
@@ -59,7 +59,7 @@ const FIG = (() => {
   const KEYS = ['p', 'P', 'C', 'H', 'cu']; for (const s of 'rl') for (const k of PARTS) KEYS.push(s + k);
   function blend(a, b, t) { const o = {}; for (const k of KEYS) { const x = a[k] || b[k], y = b[k] || a[k]; if (x) o[k] = x.map((v, i) => lerp(v, y[i], t)); } const c = t < .5 ? a : b; o.wall = c.wall; o.still = c.still; o.prop = c.prop; return o; }
   const mirror = s => {
-    const o = Object.assign({}, s), m = a => a && [a[0], -a[1], -a[2], -a[3]]; o.p = flip(s.p); o.P = m(s.P); o.C = m(s.C); o.H = m(s.H); o.prop = s.prop && s.prop.map(q => Object.assign({}, q, { p: flip(q.p), yaw: -(q.yaw || 0) }));
+    const o = Object.assign({}, s); delete o.st; /* the solved shape belongs to the other side: never carry it over */ const m = a => a && [a[0], -a[1], -a[2], -a[3]]; o.p = flip(s.p); o.P = m(s.P); o.C = m(s.C); o.H = m(s.H); o.prop = s.prop && s.prop.map(q => Object.assign({}, q, { p: flip(q.p), yaw: -(q.yaw || 0) }));
     o.cu = s.cu && [s.cu[1], s.cu[0]]; for (const k of PARTS) { o['r' + k] = flip(s['l' + k]); o['l' + k] = flip(s['r' + k]); } return o;
   };
 
@@ -134,69 +134,106 @@ const FIG = (() => {
   const low = { f: .115, h: .085 };
   function state(s) {
     if (s.st && s.st.k === look.body) return s.st; const j = s.bones ? s : solve(s), o = { k: look.body, j, p: j.p, P: j.P, pc: rel(j.P, j.C), ch: rel(j.C, j.H), cu: [j.curl.r, j.curl.l], prop: (j.s || s).prop, wall: (j.s || s).wall, y: contacts(j) };
-    for (const n of 'rl') o[n] = { th: rel(j.P, j[n + 'TH']), kn: j[n + 'kn'], l1: len(sub(j[n + 'L'].m, j[n + 'L'].a)), l2: len(sub(j[n + 'L'].e, j[n + 'L'].m)), hip: mv(tr(j.P), sub(j[n + 'hip'], j.p)), an: j[n + 'L'].e, FM: j[n + 'FM'], fs: rel(basis(sub(j[n + 'L'].e, j[n + 'L'].m), j[n + 'TH'][1]), j[n + 'FM']), tf: rel(j[n + 'FM'], j[n + 'TM']), kq: j[n + 'L'].q,
+    for (const n of 'rl') o[n] = { th: rel(j.P, j[n + 'TH']), kn: j[n + 'kn'], l1: len(sub(j[n + 'L'].m, j[n + 'L'].a)), l2: len(sub(j[n + 'L'].e, j[n + 'L'].m)), hip: mv(tr(j.P), sub(j[n + 'hip'], j.p)), an: j[n + 'L'].e, FM: j[n + 'FM'], fs: rel(basis(sub(j[n + 'L'].e, j[n + 'L'].m), j[n + 'TH'][1]), j[n + 'FM']), tf: rel(j[n + 'FM'], j[n + 'TM']), kq: j[n + 'L'].q, kd: j[n + 'L'].m[1] < .10,
       ua: rel(j.C, j[n + 'UM']), el: j[n + 'el'], l3: len(sub(j[n + 'A'].m, j[n + 'A'].a)), l4: len(sub(j[n + 'A'].e, j[n + 'A'].m)), sh: mv(tr(j.C), sub(j[n + 'sh'], j.q)), wr: j[n + 'A'].e, HN: j[n + 'HN'], hf: rel(basis(sub(j[n + 'A'].e, j[n + 'A'].m), j[n + 'UM'][1]), j[n + 'HN']), eq: j[n + 'A'].q, df: j[n + 'L'].e[1] < low.f || (j[n + 'TM'][0][1] > -.3 && j[n + 'FM'][0][1] < -.3 && j[n + 'L'].e[1] < .24), dh: j[n + 'A'].e[1] < low.h };
     return s.bones ? o : s.st = o;
   }
   /* height above the floor of everything that could touch it */
   function contacts(j) { const a = [j.p[1] - .105, j.q[1] - .10, j.head[1] - .088, j.crown[1] - .02, j.mid[1] - .095]; for (const n of 'rl') a.push(j[n + 'L'].m[1] - .05, j[n + 'A'].m[1] - .04, j[n + 'L'].e[1] - .055, j[n + 'A'].e[1] - .04); return a; }
+  /* ---- weight. Each part of the body has its share of the mass; what touches the floor is what can carry it.
+     A slow move only looks heavy when the centre of mass stays over the parts that are bearing, and goes there before a limb lifts. */
+  function com(j) { let x = 0, z = 0, y = 0, w = 0; const m = (k, a, b, t) => { x += k * lerp(a[0], b[0], t); y += k * lerp(a[1], b[1], t); z += k * lerp(a[2], b[2], t); w += k; }; m(.142, j.p, j.p, 0); m(.355, j.p, j.q, .65); m(.081, j.head, j.head, 0); for (const n of 'rl') { const L = j[n + 'L'], A = j[n + 'A']; m(.1, L.a, L.m, .43); m(.0465, L.m, L.e, .43); m(.0145, L.e, L.e, 0); m(.028, A.a, A.m, .44); m(.022, A.m, A.e, .6); } return [x / w, y / w, z / w]; }
+  function bearing(j, air = {}) {
+    const P = [], f = (o, d, a, b) => P.push([o[0] + d[0] * a, o[2] + d[2] * a], [o[0] + d[0] * b, o[2] + d[2] * b]);
+    for (const n of 'rl') { const L = j[n + 'L'], A = j[n + 'A'], b = j.bones[n + 'toe'].o, t = j[n + 'TM'][0]; if (!air[n + 'f']) { if (L.e[1] < .10) f(L.e, j[n + 't'], -.05, .05); if (b[1] < .07) f(b, t, -.01, .06); } if (L.m[1] < .085) f(L.m, [0, 0, 0], 0, 0); if (A.e[1] < .085 && !air[n + 'h']) f(A.e, j[n + 'd'], 0, .16); if (A.m[1] < .08) f(A.m, [0, 0, 0], 0, 0); }
+    if (j.p[1] < .17) { const z = j.P[2]; f(j.p, z, -.11, .11); } if (j.q[1] < .17) f(j.q, j.C[2], -.15, .15); return P;
+  }
+  /* the way back, from the centre of mass to the nearest place that can carry it; nothing when it is already there */
+  function tip(c, P) {
+    if (!P.length) return [0, 0]; const x = c[0], z = c[2], an = P.map(p => Math.atan2(p[1] - z, p[0] - x)).sort((a, b) => a - b); let g = an[0] + 2 * Math.PI - an[an.length - 1]; for (let i = 1; i < an.length; i++) g = Math.max(g, an[i] - an[i - 1]); if (g < Math.PI) return [0, 0];
+    let best = null, bd = 9; for (const a of P) for (const b of P) { const u = b[0] - a[0], v = b[1] - a[1], t = clamp(((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1)), q = [a[0] + u * t - x, a[1] + v * t - z], d = Math.hypot(q[0], q[1]); if (d < bd) { bd = d; best = q; } } return best;
+  }
+  /* the same shape, somewhere else on the mat */
+  function shift(s, x, z) { if (Math.hypot(x, z) < 1e-4) return s; const o = full(s), v = [x, 0, z]; delete o.st; for (const k of ['p', 'rf', 'lf', 'rh', 'lh']) if (o[k]) o[k] = add(o[k], v); return o; }
+  /* On the way through, knees and hands should stay where they are put. The shapes in between may stand anywhere on the mat, so place them where the fewest contacts have to shuffle. */
+  function align(keys) {
+    const n = keys.length; if (n < 3) return keys; const S = keys.map(state), fixed = i => i === 0 || i === n - 1 || !!S[i].prop || S[i].wall != null, D_ = [], w = [];
+    for (let i = 0; i < n - 1; i++) { const a = S[i], b = S[i + 1], d = []; for (const k of 'rl') { if (a[k].df && b[k].df && a[k].kd === b[k].kd) d.push(sub(b[k].an, a[k].an)); if (a[k].dh && b[k].dh) d.push(sub(b[k].wr, a[k].wr)); if (a[k].kd && b[k].kd) { const q = sub(b.j[k + 'L'].m, a.j[k + 'L'].m); d.push(q, q); } } const m = c => { const v = d.map(q => q[c]).sort((x, y) => x - y); return v.length ? v[v.length >> 1] : 0; }; D_.push(d.length ? [m(0), m(2)] : [0, 0]); w.push(d.length || .15); }
+    const t = keys.map(() => [0, 0]); for (let r = 0; r < 60; r++) for (let i = 1; i < n - 1; i++) { if (fixed(i)) continue; for (const c of [0, 1]) { const L = t[i - 1][c] - D_[i - 1][c], N_ = t[i + 1][c] + D_[i][c], a = w[i - 1] / (.05 + Math.abs(t[i][c] - L)), b = w[i] / (.05 + Math.abs(t[i][c] - N_)); t[i][c] = clamp((L * a + N_ * b) / (a + b), -.5, .5); } }
+    return keys.map((k, i) => fixed(i) ? k : shift(k, t[i][0], t[i][1]));
+  }
+  const K = Object.assign({ rs: .3, rk: .12, g: .5, sm: 16, a: .2, b: .58, c: .96, pre: .06, y: .85, h: .42, w: 1.5 }, globalThis.KK);
+  let BAKE = true;
   function tween(a, b, o = {}) {
-    const A = state(a), B = state(b), far = {}, legs = [], stand = Math.min(A.p[1], B.p[1]) > .6, moved = [];
-    for (const n of ['l', 'r']) { if (A[n].dh && B[n].dh) { const d = len(sub(A[n].wr, B[n].wr)); if (d > .55) far[n + 'h'] = 1; else if (d > .035) moved.push(n + 'h'); } } for (const n of ['r', 'l']) { if (A[n].df && B[n].df) { const d = len(sub(A[n].an, B[n].an)); if (d > (stand ? .95 : .5)) far[n + 'f'] = 1; else if (d > .035) moved.push(n + 'f'); } }
-    const W = {}, m = moved.length, w = m > 1 ? 1.5 / (m + .7) : .8; moved.forEach((k, i) => { const s = m > 1 ? i * (1 - w) / (m - 1) : .1; W[k] = [s, s + w]; });
+    const A = state(a), B = state(b), far = {}, legs = [], stand = [A, B].every(q => q.p[1] > .38 && !q.r.kd && !q.l.kd && q.r.df && q.l.df && !q.r.dh && !q.l.dh), moved = [];
+    for (const n of ['l', 'r']) { if (A[n].dh && B[n].dh) { const d = len(sub(A[n].wr, B[n].wr)); if (d > .55) far[n + 'h'] = 1; else if (d > .035) moved.push(n + 'h'); } } for (const n of ['r', 'l']) { if (A[n].df && B[n].df) { const d = len(sub(A[n].an, B[n].an)); if (d > (stand ? 1.6 : .5)) far[n + 'f'] = 1; else if (d > .035) moved.push(n + 'f'); } }
+    /* which foot first: widening the stance starts with the short step, closing it starts with the long one, so there is always a leg to stand on */
+    if (stand && moved.length === 2) { const g = k => len(sub(A[k[0]].an, B[k[0]].an)), wide = len(sub(B.r.an, B.l.an)) > len(sub(A.r.an, A.l.an)); moved.sort((x, y) => wide ? g(x) - g(y) : g(y) - g(x)); }
+    const W = {}, m = moved.length, w = m > 1 ? K.w / (m + (K.w > 1.2 ? .7 : 0)) : .8; moved.forEach((k, i) => { const s = m > 1 ? i * (1 - w) / (m - 1) : .1; W[k] = [s, s + w]; });
+    /* weight first, then the foot: the hips need time to get over the standing leg before the other one leaves the floor */
+    if (stand && m) { const big = Math.max(...moved.map(k => len(sub(A[k[0]].an, B[k[0]].an)))); if (big > .2) moved.forEach((k, i) => { W[k] = m > 1 ? i ? [K.b, K.c] : [K.a, K.b + .02] : [K.a, K.c]; }); }
+    /* hands carry the body while a leg comes through, and only then let go */
+    const hold = K.h && (far.rf || far.lf) && Math.max(A.p[1], B.p[1]) < .6 && (A.r.dh && A.l.dh ? A.p[1] - B.p[1] : B.p[1] - A.p[1]) > .1;
+    /* standing on one leg: the free foot has to be down before the standing one may move, and the other way round on the way in */
+    const one = {}; if (Math.min(A.p[1], B.p[1]) > .5) for (const n of 'rl') { const o2 = n === 'r' ? 'l' : 'r', k = n + 'f'; if (!A[n].df || !B[n].df || A[n].dh || (A.r.dh || A.l.dh || B.r.dh || B.l.dh)) continue; if (!A[o2].df && B[o2].df) { one[o2] = 1; if (W[k]) W[k] = [.52, 1]; } else if (A[o2].df && !B[o2].df) { one[o2] = -1; if (W[k]) W[k] = [0, .48]; } }
     const win = (k, u) => { const v = W[k]; return v ? clamp((u - v[0]) / (v[1] - v[0])) : u; };
     const raw = (u, off) => {
-      const e = jerk(u), ec = jerk(clamp(u * 1.07 - .035)), eh = jerk(clamp(u * 1.16 - .10)), s = { p: mix(A.p, B.p, e), PM: slerpM(A.P, B.P, e), cu: mix(A.cu, B.cu, e), prop: u < .5 ? A.prop : B.prop, wall: u < .5 ? A.wall : B.wall };
+      const e = jerk(u), ec = jerk(clamp(u * 1.10 - .06)), eh = jerk(clamp(u * 1.20 - .14)), s = { p: mix(A.p, B.p, e), PM: slerpM(A.P, B.P, e), cu: mix(A.cu, B.cu, e), prop: u < .5 ? A.prop : B.prop, wall: u < .5 ? A.wall : B.wall };
       s.CM = mm(s.PM, slerpM(A.pc, B.pc, ec)); s.HM = mm(s.CM, slerpM(A.ch, B.ch, eh));
-      if (stand) for (const n of 'rl') { const k = n + 'f', o2 = n === 'r' ? 'l' : 'r'; if (W[k] && A[o2].df) { const x = win(k, u), st = mix(A[o2].an, B[o2].an, 1 - win(o2 + 'f', 1 - u)), g = Math.sin(Math.PI * x) ** 2 * .55; s.p = [lerp(s.p[0], st[0], g * .5), s.p[1] - .012 * g, lerp(s.p[2], st[2], g)]; } }
+      /* a body sinks a little into the leg that takes the load */
+      if (moved.length) { let g = 0; for (const k of moved) g = Math.max(g, Math.sin(Math.PI * win(k, u)) ** 2); s.p = [s.p[0], s.p[1] - (stand ? .022 : .008) * g, s.p[2]]; }
       const tol = A.y.map((v, i) => Math.min(0, lerp(v, B.y[i], e))), g0 = Math.max(0, Math.min(...A.y)), g1 = Math.max(0, Math.min(...B.y)), up = lerp(g0, g1, e) + .004;
       const build = () => {
         const q0 = add(s.p, [0, 0, 0]); let j0 = null;
         for (const n of 'rl') {
           const a1 = A[n], b1 = B[n], T = mm(s.PM, slerpM(a1.th, b1.th, e)), kn = lerp(a1.kn, b1.kn, e), hip = add(q0, mv(s.PM, mix(a1.hip, b1.hip, e))), knee = add(hip, T[0], a1.l1), sd = add(mul(T[0], Math.cos(kn)), T[1], Math.sin(kn)), sh = basis(sd, T[1]); let an = add(knee, sd, a1.l2), FM = mm(sh, slerpM(a1.fs, b1.fs, e));
           const x = win(n + 'f', u), ex = jerk(x), d = len(sub(a1.an, b1.an));
-          if (a1.df && b1.df && !far[n + 'f']) { const g = add(mix(a1.an, b1.an, ex), [0, W[n + 'f'] ? Math.sin(Math.PI * ex) ** 1.2 * Math.min(.10, .025 + .11 * d) : 0, 0]); an = g; FM = slerpM(a1.FM, b1.FM, ex); } else { const wa = a1.df ? 1 - jerk((u - .02) / .62) : 0, wb = b1.df ? jerk((u - .36) / .62) : 0; if (wa) { an = mix(an, a1.an, wa); FM = slerpM(FM, a1.FM, wa); } if (wb) { an = mix(an, b1.an, wb); FM = slerpM(FM, b1.FM, wb); } const c = lerp(Math.min(.07, a1.an[1]), Math.min(.07, b1.an[1]), e) + Math.min(.06, d * .12) * Math.sin(Math.PI * e), v = an[1] - c; an = [an[0], c + (v > .03 ? v : .03 * Math.exp((v - .03) / .03)), an[2]]; if (u < .03 || u > .97) { const k2 = u < .5 ? u / .03 : (1 - u) / .03, E0 = u < .5 ? a1.an : b1.an; an = mix(E0, an, k2); } }
+          if (a1.df && b1.df && !far[n + 'f']) { const g = add(mix(a1.an, b1.an, ex), [0, W[n + 'f'] ? Math.sin(Math.PI * ex) ** 1.2 * (a1.kd && b1.kd ? Math.min(.04, .012 + .06 * d) : Math.min(.10, .025 + .11 * d)) : 0, 0]); an = g; FM = slerpM(a1.FM, b1.FM, ex); if (stand && W[n + 'f'] && d > .08) { const r = Math.min(1, d / .4) * (Math.sin(Math.PI * clamp(x * 1.5)) * 24 - Math.sin(Math.PI * clamp((x - .55) / .45)) * 9) * D; FM = mm(axis(FM[2], -r), FM); an = add(an, [0, Math.max(0, Math.sin(r)) * .11, 0]); } } else { const O = one[n], wa = a1.df ? 1 - jerk(O === -1 ? (u - .44) / .54 : (u - .02) / .62) : 0, wb = b1.df ? jerk(O === 1 ? (u - .02) / .54 : (u - .36) / .62) : 0; if (wa) { an = mix(an, a1.an, wa); FM = slerpM(FM, a1.FM, wa); } if (wb) { an = mix(an, b1.an, wb); FM = slerpM(FM, b1.FM, wb); } const c = lerp(Math.min(.07, a1.an[1]), Math.min(.07, b1.an[1]), e) + Math.min(.10, d * .17) * Math.sin(Math.PI * e), v = an[1] - c; an = [an[0], c + (v > .03 ? v : .03 * Math.exp((v - .03) / .03)), an[2]]; if (a1.df && b1.df && an[1] > .18) an[1] = .18 + .10 * Math.tanh((an[1] - .18) / .10); if (u < .03 || u > .97) { const k2 = u < .5 ? u / .03 : (1 - u) / .03, E0 = u < .5 ? a1.an : b1.an; an = mix(E0, an, k2); } }
           s[n + 'f'] = an; s[n + 'FM'] = FM; s[n + 'TM'] = mm(FM, slerpM(a1.tf, b1.tf, a1.df && b1.df && !far[n + 'f'] ? ex : e)); s[n + 't'] = FM[0]; s[n + 'k'] = T[1]; s[n + 'kN'] = T[2]; s[n + 'kY'] = .05 + tol[n === 'r' ? 5 : 9];
         }
         const pre = pass(Object.assign({ rh: A.r.wr, lh: A.l.wr, re: [0, 0, 1], le: [0, 0, -1], rd: [1, 0, 0], ld: [1, 0, 0] }, s)), q = pre.q;
         for (const n of 'rl') {
           const a1 = A[n], b1 = B[n], ea = jerk(clamp(a1.dh && !b1.dh ? u * 1.12 : b1.dh && !a1.dh ? u * 1.12 : u * 1.06 - .03)), U = mm(s.CM, slerpM(a1.ua, b1.ua, ea)), el = lerp(a1.el, b1.el, ea), sh = add(q, mv(s.CM, mix(a1.sh, b1.sh, ea))), eb = add(sh, U[0], a1.l3), fd = add(mul(U[0], Math.cos(el)), U[1], Math.sin(el)), fm = basis(fd, U[1]); let wr = add(eb, fd, a1.l4), HN = mm(fm, slerpM(a1.hf, b1.hf, ea));
           const ex = jerk(win(n + 'h', u)), d = len(sub(a1.wr, b1.wr));
-          if (a1.dh && b1.dh && !far[n + 'h']) { wr = add(mix(a1.wr, b1.wr, ex), [0, W[n + 'h'] ? Math.sin(Math.PI * ex) ** 1.2 * Math.min(.09, .025 + .12 * d) : 0, 0]); HN = slerpM(a1.HN, b1.HN, ex); } else { const wa = a1.dh ? 1 - jerk((u - .02) / .60) : 0, wb = b1.dh ? jerk((u - .36) / .60) : 0; if (wa) { wr = mix(wr, a1.wr, wa); HN = slerpM(HN, a1.HN, wa); } if (wb) { wr = mix(wr, b1.wr, wb); HN = slerpM(HN, b1.HN, wb); } wr = [wr[0], Math.max(wr[1], lerp(Math.min(.06, a1.wr[1]), Math.min(.06, b1.wr[1]), e)), wr[2]]; }
+          if (a1.dh && b1.dh && !far[n + 'h']) { wr = add(mix(a1.wr, b1.wr, ex), [0, W[n + 'h'] ? Math.sin(Math.PI * ex) ** 1.2 * Math.min(.09, .025 + .12 * d) : 0, 0]); HN = slerpM(a1.HN, b1.HN, ex); } else { const wa = a1.dh ? 1 - jerk(hold && !b1.dh ? (u - K.h) / (.98 - K.h) : (u - .02) / .60) : 0, wb = b1.dh ? jerk(hold && !a1.dh ? (u - .02) / (.98 - K.h) : (u - .36) / .60) : 0; if (wa) { wr = mix(wr, a1.wr, wa); HN = slerpM(HN, a1.HN, wa); } if (wb) { wr = mix(wr, b1.wr, wb); HN = slerpM(HN, b1.HN, wb); } const hv = a1.dh && b1.dh ? jerk((u - .02) / .96) : hold ? a1.dh ? 1 - wa : wb : e; wr = [wr[0], Math.max(wr[1], lerp(Math.min(.06, a1.wr[1]), Math.min(.06, b1.wr[1]), e) + (a1.dh || b1.dh ? Math.min(.11, d * .24) * Math.sin(Math.PI * hv) ** 1.4 : 0)), wr[2]]; }
           /* keep the forearm outside the thighs and the ribs */
           if (off[3]) wr = add(wr, nrm(add([0, .8, 0], s.PM[2], n === 'r' ? .7 : -.7)), off[n === 'r' ? 3 : 4]);
           s[n + 'h'] = wr; s[n + 'HN'] = HN; s[n + 'd'] = HN[0]; s[n + 'e'] = U[1]; s[n + 'eN'] = U[2]; s[n + 'eY'] = .04 + tol[n === 'r' ? 6 : 10];
         }
       };
       /* the body rests on the floor: not through it, not above it */
-      s.p = add(s.p, off.slice(0, 3)); build(); return { s, tol, up };
+      s.p = add(s.p, off.slice(0, 3)); build(); if (BAKE && off.bend) 'rl'.split('').forEach((n, q) => { s[n + 'kN'] = off.bend[q]; s[n + 'eN'] = off.bend[q + 2]; }); return { s, tol, up };
     };
     /* where the hips must give way so that the body rests on the floor, not in it or above it, and the hands still reach; found once, then smoothed */
     const N = 36, fix = [[0, 0, 0, 1e-6, 1e-6]]; let d = [0, 0, 0];
     const near = (j, n) => { const a = j[n + 'A'], w = add(a.e, j[n + 'd'], .05); let m = 9; for (const [p0, p1, lim] of [[j.rL.a, j.rL.m, .105], [j.lL.a, j.lL.m, .105], [j.p, j.q, .135]]) for (const h of [0, .35, .7]) { const x = mix(w, a.m, h), B0 = sub(p1, p0), t = clamp(dot(sub(x, p0), B0) / Math.max(1e-5, dot(B0, B0))); m = Math.min(m, len(sub(x, add(p0, B0, t))) - lim); } return m; }, n0 = { r: Math.min(0, near(A.j, 'r'), near(B.j, 'r')), l: Math.min(0, near(A.j, 'l'), near(B.j, 'l')) };
+    const airAt = u => { const o = {}; for (const k in W) { const x = win(k, u); if (!stand && x > .10 && x < .90 || stand && u > W[k][0] - K.pre && x < K.y) o[k] = 1; } for (const k in far) if (u > .06 && u < .92) o[k] = 1; return o; }, ta = tip(com(A.j), bearing(A.j)), tb = tip(com(B.j), bearing(B.j)); REACH = stand ? K.rs : K.rk; let d2 = [0, 0];
     for (let i = 1; i < N; i++) {
-      d = [0, 0, 0]; for (let k = 0; k < 10; k++) {
+      d = [d2[0] * .9, 0, d2[1] * .9]; for (let k = 0; k < 12; k++) {
         const { s, tol, up } = raw(i / N, [...d, 0, 0]), j = solve(s), y = contacts(j); let m = sub(j.p, s.p), sink = 0, gap = 9; y.forEach((v, q) => { if (q < 5 || q === 5 || q === 9) sink = Math.max(sink, tol[q] - v); gap = Math.min(gap, v); });
-        m = [m[0] * .8, m[1] * .8 + (sink > .002 ? sink : gap > up ? -(gap - up) * .8 : 0), m[2] * .8]; d = add(d, m); if (len(m) < .003) break;
+        m = [m[0] * .8, m[1] * .8 + (sink > .002 ? sink : gap > up ? -(gap - up) * .8 : 0), m[2] * .8]; { const u = i / N, e = jerk(u), v = tip(com(j), bearing(j, airAt(u))); for (const [c, q] of [[0, 0], [2, 1]]) m[c] += (v[q] - lerp(ta[q], tb[q], e)) * K.g; } d = add(d, m); { const h = Math.hypot(d[0], d[2]); if (h > REACH) d = [d[0] * REACH / h, d[1], d[2] * REACH / h]; } if (len(m) < .003) break;
       }
-      const g = [1e-6, 1e-6]; ['r', 'l'].forEach((n, q) => { if (A[n].dh && B[n].dh && !far[n + 'h']) return; for (let k = 0; k < 12; k++) { const j = pass(raw(i / N, [...d, ...g]).s); if (near(j, n) >= n0[n] - .004) break; g[q] += .02; } }); fix.push([...d, ...g]);
+      d2 = [d[0], d[2]]; const g = [1e-6, 1e-6]; ['r', 'l'].forEach((n, q) => { if (A[n].dh && B[n].dh && !far[n + 'h']) return; for (let k = 0; k < 12; k++) { const j = pass(raw(i / N, [...d, ...g]).s); if (near(j, n) >= n0[n] - .004) break; g[q] += .02; } }); fix.push([...d, ...g]);
     } fix.push([0, 0, 0, 1e-6, 1e-6]);
     { const c = fix.map(v => v.slice()); for (let i = 1; i < N; i++) for (const k of [3, 4]) fix[i][k] = Math.max(c[i - 1][k], c[i][k], c[i + 1][k]); }
-    for (let r = 0; r < 5; r++) { const c = fix.map(v => v.slice()); for (let i = 1; i < N; i++) for (let k = 0; k < 5; k++) fix[i][k] = c[i][k] * .5 + (c[i - 1][k] + c[i + 1][k]) * .25; }
-    const off = u => { const x = clamp(u) * N, i = Math.min(N - 1, Math.floor(x)), t = x - i, g = k => fix[clamp(k, 0, N)], [a0, b0, c0, d0] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return [0, 1, 2, 3, 4].map(k => .5 * (2 * b0[k] + (c0[k] - a0[k]) * t + (2 * a0[k] - 5 * b0[k] + 4 * c0[k] - d0[k]) * t * t + (3 * b0[k] - a0[k] - 3 * c0[k] + d0[k]) * t * t * t)); };
+    for (let r = 0; r < K.sm; r++) { const c = fix.map(v => v.slice()); for (let i = 1; i < N; i++) for (let k = 0; k < 5; k++) fix[i][k] = c[i][k] * .5 + (c[i - 1][k] + c[i + 1][k]) * .25; }
+    const BN = []; for (let i = 0; i <= N; i++) { const j = i === 0 ? A.j : i === N ? B.j : pass(raw(i / N, fix[i]).s), v = []; for (const k of ['rL', 'lL', 'rA', 'lA']) { const L = j[k]; v.push(nrm(cross(nrm(sub(L.e, L.a)), L.q))); } BN.push(v); }
+    for (let r = 0; r < 9; r++) { const c = BN.map(v => v.slice()); for (let i = 1; i < N; i++) for (let k = 0; k < 4; k++) BN[i][k] = nrm(add(add(mul(c[i][k], .5), c[i - 1][k], .25), c[i + 1][k], .25)); }
+    const off = u => { const r = off0(u), x = clamp(u) * N, i = Math.min(N - 1, Math.floor(x)); r.bend = [0, 1, 2, 3].map(k => nrm(mix(BN[i][k], BN[i + 1][k], x - i))); return r; };
+    const off0 = u => { const x = clamp(u) * N, i = Math.min(N - 1, Math.floor(x)), t = x - i, g = k => fix[clamp(k, 0, N)], [a0, b0, c0, d0] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return [0, 1, 2, 3, 4].map(k => .5 * (2 * b0[k] + (c0[k] - a0[k]) * t + (2 * a0[k] - 5 * b0[k] + 4 * c0[k] - d0[k]) * t * t + (3 * b0[k] - a0[k] - 3 * c0[k] + d0[k]) * t * t * t)); };
     return u => u <= 0 ? A.j : u >= 1 ? B.j : pass(raw(u, off(u)).s);
   }
   /* small signs of life while a shape is held: breath in the ribs, weight that is never quite still */
-  function alive(j, t, b, k = 1) {
-    if (!k) return j; const s0 = state(j), q = (f, o) => Math.sin(t * f + o) * .6 + Math.sin(t * f * 1.73 + o * 2.1) * .4, s = { p: add(j.p, [q(.31, 0) * .0025 * k, .002 * (b - .5) * k, q(.27, 2) * .003 * k]), cu: s0.cu.map((v, i) => v + .05 * q(.4, i * 3) * k), prop: s0.prop, wall: s0.wall };
-    const tilt = (M, a, c) => mm(axis(M[2], a * D), mm(axis(M[0], c * D), M)); s.PM = tilt(j.P, q(.23, 1) * .25 * k, q(.29, 3) * .25 * k); s.CM = tilt(mm(s.PM, s0.pc), ((b - .5) * 1.5 + q(.33, 4) * .3) * k, q(.25, 5) * .35 * k); s.HM = tilt(mm(s.CM, s0.ch), (-(b - .5) * 1.1 + q(.21, 6) * .7) * k, q(.19, 7) * .8 * k);
-    for (const n of 'rl') { const a = s0[n], air = a.dh ? 0 : 1, fa = a.df ? 0 : 1; s[n + 'f'] = fa ? add(a.an, sub(s.p, j.p)) : a.an; s[n + 'FM'] = a.FM; s[n + 'TM'] = j[n + 'TM']; s[n + 't'] = a.FM[0]; s[n + 'k'] = j[n + 'TH'][1]; s[n + 'kN'] = j[n + 'TH'][2]; s[n + 'eN'] = j[n + 'UM'][2]; s[n + 'h'] = air ? add(add(a.wr, sub(s.p, j.p)), [q(.37, 1) * .003, (b - .5) * .010 + q(.3, 2) * .002, 0], k) : a.wr; s[n + 'HN'] = a.HN; s[n + 'd'] = a.HN[0]; s[n + 'e'] = j[n + 'UM'][1]; }
+  function alive(j, t, b, k = 1, land = 0) {
+    if (!k) return j; const s0 = state(j), q = (f, o) => Math.sin(t * f + o) * .6 + Math.sin(t * f * 1.73 + o * 2.1) * .4, s = { p: add(j.p, [q(.31, 0) * .0025 * k, .002 * (b - .5) * k - land, q(.27, 2) * .003 * k]), cu: s0.cu.map((v, i) => v + .05 * q(.4, i * 3) * k), prop: s0.prop, wall: s0.wall };
+    const tilt = (M, a, c) => mm(axis(M[2], a * D), mm(axis(M[0], c * D), M)); s.PM = tilt(j.P, q(.23, 1) * .25 * k, q(.29, 3) * .25 * k); s.CM = tilt(mm(s.PM, s0.pc), ((b - .5) * 1.5 + q(.33, 4) * .3) * k - land * 130, q(.25, 5) * .35 * k); s.HM = tilt(mm(s.CM, s0.ch), (-(b - .5) * 1.1 + q(.21, 6) * .7) * k, q(.19, 7) * .8 * k);
+    for (const n of 'rl') { const a = s0[n], air = a.dh ? 0 : 1, fa = a.df ? 0 : 1; s[n + 'f'] = fa ? add(a.an, sub(s.p, j.p)) : a.an; s[n + 'FM'] = a.FM; s[n + 'TM'] = j[n + 'TM']; s[n + 't'] = a.FM[0]; s[n + 'k'] = j[n + 'TH'][1]; s[n + 'kN'] = j[n + 'TH'][2]; s[n + 'eN'] = j[n + 'UM'][2]; s[n + 'h'] = air ? add(add(a.wr, sub(s.p, j.p)), [q(.37, 1) * .003, (b - .5) * .010 + q(.3, 2) * .002 - land * 1.6, 0], k) : a.wr; s[n + 'HN'] = a.HN; s[n + 'd'] = a.HN[0]; s[n + 'e'] = j[n + 'UM'][1]; }
     return pass(s);
   }
 
   /* ---- look */
-  const SKINS = { clay: '#918d89', s1: '#cfae9f', s2: '#b48e7c', s3: '#94705f', s4: '#6b4e42', s5: '#45322b' };
-  let look = { body: 'f1', skin: 'clay', hair: 'bun', hairc: '#1d1613', top: '#4a4d52', bot: '#2c2f33', leg: 'long' };
+  const SKINS = { clay: '#918d89', s0: '#c2957b', s1: '#cfae9f', s2: '#b48e7c', s3: '#94705f', s4: '#6b4e42', s5: '#45322b' };
+  let look = { body: 'f1', skin: 'clay', hair: 'bun', hairc: '#1d1613', top: '#4a4d52', bot: '#2c2f33', leg: 'long', slv: 'tee' };
   const setLook = l => { look = Object.assign({}, look, l); if (!BODY.bodies[look.body]) look.body = 'f1'; };
   let th = { key: [1.0, .95, .88], keyI: 2.6, fill: [.42, .5, .62], fillI: .5, rim: [1, .95, .9], rimI: 1.2, floor: '#2a2d31', floorA: .9, mat: '#4a4d52', prop: '#8d8378', wall: '#3a3d42' };
   const setTheme = t => { th = Object.assign({}, th, t); };
@@ -218,10 +255,11 @@ vec3 arm(vec4 bi,vec4 bw,vec3 q,vec3 P){ivec4 i=ivec4(bi);float a=0.,c=0.;vec3 s
 `;
   /* A: body ao,hair,-,- | cloth ao,edge,waist,- | hair shell layer.  m: morph, eyelids on the face and finger curl on the hands */
   const VIN = `layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 bi;layout(location=3)in vec4 bw;layout(location=4)in vec4 a;layout(location=5)in vec3 tn;layout(location=6)in vec3 m;
-uniform float uBreath,uLayer,uThick;uniform vec3 uMor,uComb;uniform int uPart;
+uniform float uBreath,uLayer,uThick,uSty;uniform vec3 uMor,uComb;uniform int uPart;
 vec3 rest(){vec3 q=p+m*(p.y>1.25&&abs(p.z)<.14?uMor.x:p.z>0.?uMor.y:uMor.z);float y=p.y;
 q+=vec3(n.x*1.5,n.y*.2,n.z)*uBreath*.008*smoothstep(1.05,1.22,y)*(1.-smoothstep(1.42,1.52,y))*step(abs(p.z),.2);
 if(uPart==3){float h=a.y*.0794*2.,g=smoothstep(.0,uLayer<0.?.05:.028,h);vec3 c=normalize(uComb-p);c=normalize(c-n*dot(c,n));
+if(uSty>.5){float t=uComb.y-p.y,up=smoothstep(.125,.055,t),fr=smoothstep(-.035,.075,p.x-uComb.x),m=(.20+up*(.72+1.15*fr))*(.35+.65*g),l=uLayer;vec3 d=vec3(-.60+.20*fr,.16*fr,-.85);d-=n*min(dot(d,n),0.);q+=uThick*m*(n*l*(1.-.28*l)+d*l*l*1.15*up);return q;}
 q+=n*(uLayer<0.?.0012+.0065*g:uLayer*uThick*(.35+.65*g))-c*(uLayer<0.?0.:uLayer*uLayer*uThick*.55);}return q;}
 `;
   const VS = HEAD + SK + VIN + `uniform mat4 uM;uniform vec4 uCa[${CAPN}],uCb[${CAPN}];uniform int uMask[${NBN}];out vec3 vP,vN,vR,vT,vC;out vec4 vA;out float vO;
@@ -241,18 +279,20 @@ vec3 film(vec3 x){float L=dot(x,vec3(.3,.59,.11));x=mix(vec3(L),x,mix(.92,.72,sm
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
   /* parts: 0 skin 1 cloth 2 prop 3 hair on the scalp 4 bun 5 eye 6 lashes */
-  const FS = HEAD + LIT + NOISE + `in vec3 vP,vN,vR,vT,vC;in vec4 vA;in float vO;uniform vec3 uCol,uHairC,uComb,uER,uEL,uBunX;uniform vec4 uFold;uniform vec3 uKn,uHp;uniform float uLayer,uBrow,uLips,uWaist,uAo;uniform int uPart;out vec4 o;
+  const FS = HEAD + LIT + NOISE + `in vec3 vP,vN,vR,vT,vC;in vec4 vA;in float vO;uniform vec3 uCol,uHairC,uComb,uER,uEL,uBunX;uniform vec4 uFold;uniform vec3 uKn,uHp;uniform float uCloth,uSty,uLayer,uBrow,uLips,uWaist,uAo;uniform int uPart;out vec4 o;
 float D(float nh,float r){float a=r*r,b=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*b*b);}
 float spec(vec3 n,vec3 v,vec3 l,float r,float f0){vec3 h=normalize(l+v);float nl=max(dot(n,l),0.),nv=max(dot(n,v),.05),k=r*r*.5,vh=max(dot(v,h),0.);float F=f0+(1.-f0)*pow(1.-vh,5.);return D(max(dot(n,h),0.),r)*F*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k))*1.;}
 float kk(vec3 t,vec3 v,vec3 l,float e){float a=dot(t,normalize(l+v));return pow(sqrt(max(0.,1.-a*a)),e);}
-void main(){vec3 n=normalize(vN),v=normalize(uEye-vP);float ao=1.,sk=0.,A=1.,rg=.5,f0=.03,sheen=0.;vec3 b=uCol,hs=vec3(0.),tg=vec3(0.);bool hair=false;
-if(uPart==0){if(dot(n,v)<-.3)n=-n;ao=mix(1.,vA.x,uAo);sk=1.;vec3 t=mix(vec3(1.),vC,.62);b*=t*(.97+.05*ns(vR*38.));
+void main(){vec3 n=normalize(vN),v=normalize(uEye-vP);float ao=1.,sk=0.,A=1.,rg=.5,f0=.03,sheen=0.;float rgc=0.;vec3 b=uCol,hs=vec3(0.),tg=vec3(0.);bool hair=false;
+if(uPart==0){if(dot(n,v)<-.3)n=-n;ao=mix(1.,vA.x,uAo);sk=1.;vec3 t=mix(vec3(1.),vC,.62);b*=t*(.97+.05*ns(vR*38.));{float m1=ns(vR*9.),m2=ns(vR*95.),pr=ns(vR*900.);b*=mix(vec3(.985,1.,1.01),vec3(1.03,.965,.94),m1)*(.975+.05*m2);b*=1.-.07*smoothstep(.62,.9,pr)*smoothstep(.0012,.0004,fwidth(vR.y));}
  vec3 e=vR.z>0.?uER:uEL;float z=(abs(vR.z)-abs(e.z)),x=z/.024,ar=.0034*(1.-pow(abs(x-.22)/1.05,2.));float y=vR.y-(e.y+.0150+ar*1.5-.0022*uBrow),w=.0028*(1.+.45*uBrow)*smoothstep(1.22,.1,x)*smoothstep(-.95,-.45,x)+1e-5;
- float st=ns(vec3(vR.z*1500.+vR.y*900.*sign(vR.z),vR.y*260.,1.)),br=smoothstep(1.5,.2,abs(y)/w+st*.8-.25)*step(e.x-.03,vR.x)*step(-.9,x)*step(x,1.2);b=mix(b,uHairC*1.15,br*.70);
+ float st=ns(vec3(vR.z*1500.+vR.y*900.*sign(vR.z),vR.y*260.,1.)),br=smoothstep(1.5,.2,abs(y)/w+st*.8-.25)*step(e.x-.03,vR.x)*step(-.9,x)*step(x,1.2);b=mix(b,uHairC*1.15,br*mix(.70,.92,uSty));
  b=mix(b,b*vec3(.97,.80,.80),uLips*smoothstep(1.25,1.45,vC.r/max(vC.g,.05)));
  n=normalize(n+(ns(vR*420.)-.5)*.045*vT+(vec3(ns(vR*150.),ns(vR*150.+7.),ns(vR*150.+13.))-.5)*.035);rg=.46;
  float hz=vA.y;b=mix(b,uHairC*.8,.88*smoothstep(-.05,.12,hz)*step(0.,uLayer));}
-else if(uPart==1){ao=mix(1.,vA.x,.85);float e=vA.y*.1275,w=vA.z*.1275;vec3 kp=vR*vec3(900.,760.,900.);float kn=mix(.5,ns(kp),clamp(1.6-fwidth(kp.y)*.9,0.,1.));b*=.96+.08*kn;rg=.72;sheen=1.;
+else if(uPart==1){ao=mix(1.,vA.x,.85);float e=vA.y*.1275,w=vA.z*.1275;if(uCloth>.5){/* soft folds where cloth hangs, finer ones where it gathers; jersey above, a drier weave below */vec3 fq=uCloth<1.5?vec3(15.,9.,15.):vec3(17.,5.5,17.);vec3 x0=vR*fq;float a0=ns(x0),e1=.35;vec3 gr=vec3(ns(x0+vec3(e1,0,0))-a0,ns(x0+vec3(0,e1,0))-a0,ns(x0+vec3(0,0,e1))-a0);vec3 x1=vR*vec3(34.,24.,34.)+a0*2.;float a1=ns(x1);gr+=.45*vec3(ns(x1+vec3(e1,0,0))-a1,ns(x1+vec3(0,e1,0))-a1,ns(x1+vec3(0,0,e1))-a1);vec3 bt=normalize(cross(vT,n)+1e-4);n=normalize(n-(vT*gr.y+bt*(gr.x+gr.z)*.8)*(uCloth<1.5?.62:.55));ao*=.90+.20*a0;
+ float fw=fwidth(vR.y*1.);float near=smoothstep(.0016,.0005,fw);float wale=uCloth<1.5?sin(vR.z*2600.+vR.x*2600.)*.5+.5:(sin(vR.y*2300.)*.5+.5)*(sin((vR.z+vR.x)*2300.)*.5+.5);b*=1.+(wale-.5)*.30*near;b*=.97+.06*ns(vR*210.);rgc=.16;}
+ vec3 kp=vR*vec3(900.,760.,900.);float kn=mix(.5,ns(kp),clamp(1.6-fwidth(kp.y)*.9,0.,1.));b*=.96+.08*kn;rg=.72+rgc;sheen=1.;
  float q=fwidth(e)+2e-4,s1=1.-smoothstep(.0007,.0007+q,abs(e-.0115)),hm=smoothstep(.0105,.0125,e);if(uWaist>0.){float q2=fwidth(w)+2e-4;s1=max(s1,(1.-smoothstep(.0009,.0009+q2,abs(w-.047)))*step(w,.12));}
  b*=1.-.35*s1*smoothstep(.0035,.0008,q);
  vec3 f=vec3(0.);float sd=vR.z>0.?1.:0.,kf=mix(uFold.y,uFold.x,sd),hf=mix(uFold.w,uFold.z,sd);vec3 k=vR-vec3(uKn.x,uKn.y,sign(vR.z)*uKn.z),h=vR-vec3(uHp.x,uHp.y,sign(vR.z)*uHp.z);float nz=ns(vR*26.)*2.2;
@@ -263,7 +303,10 @@ else if(uPart==2){b=uCol;rg=.8;sheen=.5;n=normalize(n+(ns(vR*vec3(300.))-.5)*.16
 else if(uPart==3){float h=vA.y*.1588;vec3 c=normalize(uComb-vR),u=normalize(cross(uBunX,vec3(0,1,0))),w=cross(uBunX,u);float az=atan(dot(c,u),dot(c,w)),rd=length(uComb-vR);
  hair=true;vec3 ct=normalize(c-normalize(vN)*dot(c,normalize(vN)));tg=normalize(cross(n,cross(vT,n)));
  if(uLayer<0.){float s=ns(vec3(az*95.,rd*5.,2.)),s2=ns(vec3(az*260.,rd*9.,5.));float fr=h/.015+(s-.5)*.35+(s2-.5)*.55;if(fr<.02)discard;A=smoothstep(.02,.95,fr);b=uHairC*(.55+.9*s*s2+.25*s);n=normalize(n+dFdx(vP)*0.+((s-.5)*.22+(s2-.5)*.22)*normalize(cross(n,vT)));ao=mix(.6,1.,smoothstep(0.,.02,h));}
- else{vec3 g=vR*760.;float s=ns(vec3(az*150.,rd*26.,1.)),s2=ns(g*.55);float d=mix(s2,s,.55);if(h<.0||d<uLayer*.74+.10-.25*smoothstep(0.,.012,h)*(1.-uLayer))discard;A=smoothstep(.0,.020,h+(d-.5)*.012);if(uLayer<.05)A*=.85;b=uHairC*(.35+.75*uLayer+.35*s);ao=.45+.55*uLayer;n=normalize(n+(d-.5)*.7*vT);}}
+ else if(uSty>.5){vec3 d=normalize(vec3(-.50,.30,-.62)),e=normalize(cross(d,vec3(0,1,0))),f=cross(d,e);float t=uComb.y-vR.y,up=smoothstep(.125,.055,t);vec3 w=vec3(dot(vR,e),dot(vR,f),dot(vR,d));w.xy+=.004*(ns(vR*34.)-.5);
+float s=ns(vec3(w.xy*820.,w.z*34.)),c2=ns(vec3(w.xy*190.,w.z*16.+3.)),k=ns(vR*620.),dn=mix(k*.75+s*.25,s*.62+c2*.38,up);if(h<.0||dn<uLayer*mix(.80,.62,up)+.12-.25*smoothstep(0.,.012,h)*(1.-uLayer))discard;
+A=smoothstep(.0,.030,h+(dn-.5)*.018);if(uLayer<.05)A*=.88;b=uHairC*(.22+.80*uLayer*(.5+.5*up)+.30*s);ao=.35+.65*uLayer;tg=normalize(mix(tg,d,up));n=normalize(n+((s-.5)*.55*e+(c2-.5)*.9*f)*up+(k-.5)*.5*vT*(1.-up));}
+else{vec3 g=vR*760.;float s=ns(vec3(az*150.,rd*26.,1.)),s2=ns(g*.55);float d=mix(s2,s,.55);if(h<.0||d<uLayer*.74+.10-.25*smoothstep(0.,.012,h)*(1.-uLayer))discard;A=smoothstep(.0,.020,h+(d-.5)*.012);if(uLayer<.05)A*=.85;b=uHairC*(.35+.75*uLayer+.35*s);ao=.45+.55*uLayer;n=normalize(n+(d-.5)*.7*vT);}}
 else if(uPart==4){hair=true;float s=ns(vec3(vA.y*64.,vA.z*7.,3.)),s2=ns(vec3(vA.y*170.,vA.z*9.,3.));b=uHairC*(.55+.9*s*s2+.25*s);tg=normalize(vT);ao=vA.x;n=normalize(n+(s-.5)*.55*cross(n,tg));}
 else if(uPart==5){vec3 d=normalize(vA.xyz);float r=length(d.yz),an=atan(d.y,d.z);float ir=1.-smoothstep(.455,.49,r);vec3 ic=mix(vec3(.10,.052,.03),vec3(.22,.125,.07),ns(vec3(an*9.,r*9.,1.))*(1.-r))*(1.-.65*smoothstep(.36,.48,r));ic=mix(ic,vec3(.004),1.-smoothstep(.17,.2,r));b=mix(vec3(.60,.57,.55)*mix(1.,.75,smoothstep(.5,1.,r)),ic,ir*step(0.,d.x));rg=.1;f0=.05;ao=mix(.35,.95,smoothstep(.55,-.1,d.y));n=normalize(n);}
 else{float s=abs(fract(vA.y*34.)-.5)*2.;if(vA.z>.72||s<vA.z*1.25-.25)discard;b=vec3(.012,.009,.008);ao=.6;rg=.6;}
@@ -272,7 +315,7 @@ vec3 dif;if(sk>.5){vec3 w=vec3(.42,.20,.12)*mix(1.,.3,1.-uSat);vec3 x=clamp((vec
 float up=.5+.5*n.y,fl=smoothstep(.0,.55,vP.y+.12);vec3 amb=uFill*mix(.50,1.12,up)*mix(.45,1.,max(fl,up));vec3 front=uFill*.40*pow(clamp(dot(n,normalize(v+vec3(0,.25,0)))*.5+.5,0.,1.),2.);
 vec3 mo=occ+(1.-occ)*b*occ*.9;vec3 c=b*(uKey*dif*mix(1.,occ,.35)+(amb+front)*mo);
 float rl=max(dot(n,uRL),0.),ro=occ*occ*smoothstep(.0,.35,vP.y+.2);
-if(hair){vec3 t2=tg;float k1=kk(normalize(t2+n*.12),v,uL,70.),k2=kk(normalize(t2-n*.10),v,uL,18.),k3=kk(t2,v,uRL,30.);float fz=uLayer>=0.&&uPart==3?.25:1.;c+=(uKey*s*smoothstep(-.1,.4,nl)*fz*(k1*.045+k2*.09*(uHairC*3.+.08))+uRim*k3*.03*ro*fz+uFill*kk(t2,v,normalize(v+vec3(0,1.2,0)),22.)*.03)*ao;}
+if(hair){vec3 t2=tg;float k1=kk(normalize(t2+n*.12),v,uL,70.),k2=kk(normalize(t2-n*.10),v,uL,18.),k3=kk(t2,v,uRL,30.);float fz=uLayer>=0.&&uPart==3?(uSty>.5?.25+.55*uLayer:.25):1.;c+=(uKey*s*smoothstep(-.1,.4,nl)*fz*(k1*.045+k2*.09*(uHairC*3.+.08))+uRim*k3*.03*ro*fz+uFill*kk(t2,v,normalize(v+vec3(0,1.2,0)),22.)*.03)*ao;}
 else{c+=uKey*s*spec(n,v,uL,rg,f0);if(sk>.5)c+=uKey*s*spec(n,v,uL,.30,.022)*.35;c+=uFill*spec(n,v,normalize(v+vec3(0,.8,0)),max(rg,.3),f0)*occ*.9;}
 c+=uRim*ro*(hair?b*rl*.75:b*rl*.75+spec(n,v,uRL,max(rg-.05,.12),f0)*1.4);
 float fr=pow(1.-nv,4.);c+=sheen*(b*.9+.02)*fr*(uFill*1.1+uKey*s*max(nl,0.)*.35)*occ;if(sk>.5)c+=b*uFill*fr*.45*occ;
@@ -286,6 +329,36 @@ vec3 l=uKey*uL.y*.42*s*(.30+.70*pool)+uFill*(.45+.4*pool)*oc;float e=im*(1.-smoo
 float a=uA*(1.-smoothstep(.45,2.25,r)),AA=max(a,im);
 if(uRing>=0.){float R=1.14+.26*uRing,t=abs(length(q)-R);float g=(1.-smoothstep(.0,.006+fwidth(t),t))*(1.-im);col=mix(col,uRingC,g*.75);AA=max(AA,g*.75);}
 float dk=1.-mix(1.,s,.62)*mix(1.,oc,.8);float sh=clamp(dk,0.,1.)*.62*(1.-smoothstep(1.1,2.5,r))*(1.-im)*(1.-uA);vec3 pm=col*AA;float T=sh*(1.-AA);o=vec4(pm,AA+T);}`;
+  /* the apartment. City first, at infinity; then walls and furniture with their light already baked; the oak floor mirrors the city softly */
+  const CV = HEAD + `out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,.9999,1.);}`;
+  const CITY = `uniform sampler2D uCity;vec3 city(vec3 d,float l){float la=degrees(asin(clamp(d.y,-1.,1.)));return textureLod(uCity,vec2(.5+atan(d.x,-d.z)/6.28318531,clamp(1.-(la+25.)/45.,.004,.996)),l).rgb;}`;
+  const CF = HEAD + CITY + `in vec2 q;uniform vec3 uX,uY,uZ;uniform vec2 uT;uniform float uLod,uDim;out vec4 o;void main(){vec3 d=normalize(uX*q.x*uT.x+uY*q.y*uT.y-uZ);vec3 c=city(d,uLod);c=mix(c,city(d,3.5),.35);c=c*c*.35+c*.48+city(d,5.5)*.12;o=vec4(c*vec3(1.04,.93,.84)*uDim,1.);}`;
+  const RV = HEAD + `layout(location=0)in vec3 p;layout(location=1)in vec2 u;uniform mat4 uM;out vec3 vP;out vec2 vU;void main(){vP=p;vU=u;gl_Position=uM*vec4(p,1.);}`;
+  const RF = HEAD + CITY + `in vec3 vP;in vec2 vU;uniform sampler2D uTex;uniform int uFl;uniform vec3 uEye;uniform float uDim;out vec4 o;
+void main(){vec3 c=texture(uTex,vU).rgb;if(uFl==1){vec3 v=normalize(vP-uEye),r=vec3(v.x,-v.y,v.z);float tx=r.x<0.?(-3.6-vP.x)/r.x:(4.2-vP.x)/r.x,tz=(sign(r.z)*3.3-vP.z)/(abs(r.z)<1e-4?1e-4:r.z),t=min(tx,tz);vec3 h=vP+r*t;float F=.05+.75*pow(1.-max(r.y,0.),5.),gl=step(h.y,2.76)*(tx<tz&&r.x>0.?0.:1.);
+float a=tx<tz?abs(fract((h.z+3.3)/1.65+.5)-.5)*1.65:abs(fract((h.x+3.6)/1.56+.5)-.5)*1.56;gl*=smoothstep(.0,.10+.02*t,a)*smoothstep(.05,.28,h.y)*mix(1.,smoothstep(0.,.16,abs(h.y-1.07)),.5);
+vec3 R=mix(vec3(.10,.065,.04),city(r,3.2+.25*t),gl);vec2 L=h.xz-vec2(-2.55,sign(h.z)*2.55);R+=vec3(1.,.55,.25)*exp(-dot(L,L)*1.4-pow((h.y-1.5)/.42,2.))*.9;c+=R*F*smoothstep(.0,.25,max(abs(vP.x)-1.75,abs(vP.z)-1.25));}
+else{vec2 cq=vec2(vP.x+.90,abs(vP.z)-2.72);if(vP.y>.362&&vP.y<.76&&dot(cq,cq)<.04){/* the cup is polished: it picks up the lamps and the city */vec3 v=normalize(vP-uEye),n=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(n,v)>0.)n=-n;float r=length(cq);vec3 g=normalize(vec3(cq.x,0.,(vP.z>0.?1.:-1.)*cq.y)+1e-4);n=r<.127?normalize(n+g*.6):n;vec3 f=reflect(v,n);float sd=vP.z>0.?1.:-1.;vec3 l=normalize(vec3(-2.55,1.5,sd*2.55)-vP),u=normalize(vec3(0.,2.8,0.)-vP);
+float k=pow(max(dot(f,l),0.),26.)*1.5+pow(max(dot(f,u),0.),14.)*.55,fr=pow(1.-max(dot(n,-v),0.),3.);c=c*.8+vec3(1.,.70,.28)*(k+.05+.22*fr)+city(f,4.)*vec3(1.,.72,.36)*.5;}}o=vec4(c*uDim,1.);}`;
+  let RP, CP, rm = null, want = false;
+  function roomLoad() {
+    if (want || typeof ROOM === 'undefined') return; want = true; const pic = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'room/' + n + '.jpg'; });
+    Promise.all(['walls', 'floor', 'city'].map(pic)).then(I => { roomPics = I; if (gl) roomInit(); dispatchEvent(new Event('room')); }).catch(() => { want = false; });
+  }
+  let roomPics = null; function roomInit() {
+    if (!roomPics || rm) return; RP = prog(RV, RF); CP = prog(CV, CF); const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), tex = (i, rep) => { const x = gl.createTexture(); let s = i; if (i.width > max) { s = document.createElement('canvas'); s.width = max; s.height = i.height; s.getContext('2d').drawImage(i, 0, 0, max, i.height); } gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, s); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; };
+    const b = bytes(ROOM.d), n = ROOM.n, mk = (d, fn) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); fn(); return v; };
+    const q = new Int16Array(b.buffer, b.byteOffset, n * 3), f = new Float32Array(n * 5), u = new DataView(b.buffer, b.byteOffset + n * 6, n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) f[i * 5 + k] = q[i * 3 + k] / 5000; f[i * 5 + 3] = u.getUint16(i * 4, true) / 65535; f[i * 5 + 4] = u.getUint16(i * 4 + 2, true) / 65535; }
+    const att = () => { gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); }, v = mk(f, () => { att(); const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, b.slice(n * 10), gl.STATIC_DRAW); });
+    const F = []; for (const [x, z] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) F.push(-3.7 + 8 * x, -.004, -3.4 + 6.8 * z, x, z); const fl = mk(new Float32Array(F), att); gl.bindVertexArray(null); const off = []; ROOM.g.reduce((a, c) => (off.push(a * 2), a + c), 0); rm = { v, fl, off, t: [tex(roomPics[0]), tex(roomPics[1]), tex(roomPics[2], 1)] };
+  }
+  function roomDraw(K, asp, fov, h) {
+    const t = Math.tan(fov * D / 2), px = (fov / h) / (360 / 8192), e = K.eye, on = [1, e[2] > -2.6, e[2] < 2.6, e[0] > -3, e[0] < 3.4, e[1] < 2.85]; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, rm.t[2]); gl.bindSampler(3, null); gl.activeTexture(gl.TEXTURE2); gl.bindSampler(2, null);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(CP.p); gl.uniform1i(CP.u.uCity, 3); gl.uniform3fv(CP.u.uX, K.x); gl.uniform3fv(CP.u.uY, K.y); gl.uniform3fv(CP.u.uZ, K.z); gl.uniform2f(CP.u.uT, t * asp, t); gl.uniform1f(CP.u.uLod, Math.max(1.5, Math.log2(px) + 1)); gl.uniform1f(CP.u.uDim, 1); gl.bindVertexArray(rm.fl); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(RP.p); gl.uniformMatrix4fv(RP.u.uM, false, K.m); gl.uniform1i(RP.u.uTex, 2); gl.uniform1i(RP.u.uCity, 3); gl.uniform3fv(RP.u.uEye, e); gl.uniform1f(RP.u.uDim, .74);
+    gl.disable(gl.CULL_FACE); gl.uniform1i(RP.u.uFl, 1); gl.bindTexture(gl.TEXTURE_2D, rm.t[1]); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.enable(gl.CULL_FACE); gl.uniform1i(RP.u.uFl, 0); gl.bindTexture(gl.TEXTURE_2D, rm.t[0]); gl.bindVertexArray(rm.v); ROOM.g.forEach((n, i) => { if (on[i]) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, rm.off[i]); });
+    gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0);
+  }
   function prog(v, f) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } return { p, u }; }
 
   /* ---- geometry: one smooth subdivision of the base mesh, in the same order as tools/build_model.py */
@@ -328,7 +401,7 @@ float dk=1.-mix(1.,s,.62)*mix(1.,oc,.8);float sh=clamp(dk,0.,1.)*.62*(1.-smooths
     if (meshes[k]) return meshes[k]; const { T, NS } = topo(), B = BODY.bodies[k], X = sex(k[0]), P = subdiv(unplane(i16s(B.p), 3, 16000), 3), N = normals(P, T), W = weights(), A = new Float32Array(NS * 4);
     for (let i = 0; i < NS; i++) { A[i * 4] = X.ao[i]; A[i * 4 + 1] = X.hair[i]; }
     const m = { P, body: vao({ P, N, I: W.I, W: W.W, A, C: X.tint, M: X.M, T }), gar: {} }, ht = []; for (let i = 0; i < T.length; i += 3) if (X.hair[T[i]] > -.12 && X.hair[T[i + 1]] > -.12 && X.hair[T[i + 2]] > -.12 && P[T[i] * 3 + 1] > B.h - .34) ht.push(T[i], T[i + 1], T[i + 2]);
-    m.body.add('hair', Uint16Array.from(ht)); for (const s of ['long', 'short']) { const a = X.gar.top.hide, b = X.gar[s].hide, hid = i => (a[i >> 3] | b[i >> 3]) >> (i & 7) & 1, o = []; for (let i = 0; i < T.length; i += 3) if (!(hid(T[i]) && hid(T[i + 1]) && hid(T[i + 2]))) o.push(T[i], T[i + 1], T[i + 2]); m.body.add(s, Uint16Array.from(o)); }
+    m.body.add('hair', Uint16Array.from(ht)); for (const tp of X.gar.tee ? ['top', 'tee'] : ['top']) for (const s of ['long', 'short']) { const a = X.gar[tp].hide, b = X.gar[s].hide, hid = i => (a[i >> 3] | b[i >> 3]) >> (i & 7) & 1, o = []; for (let i = 0; i < T.length; i += 3) if (!(hid(T[i]) && hid(T[i + 1]) && hid(T[i + 2]))) o.push(T[i], T[i + 1], T[i + 2]); m.body.add(tp + s, Uint16Array.from(o)); }
     for (const s in X.gar) m.gar[s] = garment(X, X.gar[s], P, N, W, unplane(i8s(B.gar[s]), 3, 4000));
     m.eyes = ['r', 'l'].map(s => eyeball(B['eye' + s])); m.lash = lashes(B, X); m.bun = bun(B, P, X); return meshes[k] = m;
   }
@@ -377,7 +450,7 @@ float dk=1.-mix(1.,s,.62)*mix(1.,oc,.8);float sh=clamp(dk,0.,1.)*.62*(1.-smooths
       cmp = gl.createSampler(); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.samplerParameteri(cmp, k, v);
       smF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, smF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sm2, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-4, 0, -4, -4, 0, 4, 4, 0, 4, -4, 0, -4, 4, 0, 4, 4, 0, -4]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); FL.v = v;
-      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; meshes = {}; propBuf = null; });
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; meshes = {}; propBuf = null; rm = null; });
     } catch (e) { failed = true; gl = null; console.warn('3D view unavailable', e); }
     return !failed;
   }
@@ -413,30 +486,31 @@ float dk=1.-mix(1.,s,.62)*mix(1.,oc,.8);float sh=clamp(dk,0.,1.)*.62*(1.-smooths
   function draw(target, s, cam, opt = {}) {
     if (!init() || !gl) return null; const w = target.width, h = target.height; if (!w || !h) return null;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    const j = s.bones ? s : solve(s), K = camera(cam, w / h), M = mesh(look.body), bd = boneData(j), cp = capsules(j), c = [(j.p[0] + j.q[0]) / 2, .5, (j.p[2] + j.q[2]) / 2], male = look.body[0] === 'm', X = BODY.bodies[look.body], pose = j.s || s;
+    const j = s.bones ? s : solve(s), K = camera(cam, w / h), M = mesh(look.body), bd = boneData(j), cp = capsules(j), c = [(j.p[0] + j.q[0]) / 2, .5, (j.p[2] + j.q[2]) / 2], male = look.body[0] === 'm', slv = male && look.slv !== 'top' ? 'tee' : 'top', X = BODY.bodies[look.body], pose = j.s || s;
     const la = (cam.yaw + (th.side || -60)) * D, L = nrm([Math.sin(la) * .85, th.high || 1.0, Math.cos(la) * .85]), ra = (cam.yaw + (th.back || 150)) * D, RL = nrm([Math.sin(ra), .42, Math.cos(ra)]);
     const lz = L, lx = nrm(cross([0, 1, 0], lz)), ly = cross(lz, lx), R = 1.6, S = mat4([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / 3, 0, 0, 0, 0, 1], view(lx, ly, lz, c));
     const props = (pose.prop || []).map(q => ({ m: prop(q), b: propBone(q.p, q.yaw), c: th.prop })); if (pose.wall != null && K.eye[0] - pose.wall < Math.abs(K.eye[2]) * .5) props.push({ m: prop({ k: 'wall' }), b: propBone([pose.wall + .03, .95, 0]), c: th.wall });
-    const eyes = opt.eyes == null ? .22 : Math.max(.22, opt.eyes), mor = [eyes, j.curl ? j.curl.r : .6, j.curl ? j.curl.l : .6], crown = [X.J.head[0] - .035, X.h + .02, .012], hair = look.hair, layers = { short: [14, .016], curls: [16, .034], none: [4, .0028] }[hair];
+    const eyes = opt.eyes == null ? .22 : Math.max(.22, opt.eyes), mor = [eyes, j.curl ? j.curl.r : .6, j.curl ? j.curl.l : .6], crown = [X.J.head[0] - .035, X.h + .02, .012], hair = look.hair, sty = hair === 'side' ? 1 : 0, layers = { side: [20, .017], short: [14, .016], curls: [16, .034], none: [4, .0028] }[hair];
     const geo = (m, k) => { gl.bindVertexArray(m.v); const x = m.ix[k || 'all']; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, x.b); gl.drawElements(gl.TRIANGLES, x.n, gl.UNSIGNED_SHORT, 0); };
     /* shadow map */
     gl.bindFramebuffer(gl.FRAMEBUFFER, smF); gl.viewport(0, 0, SZ, SZ); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(SH.p); let U = SH.u;
     gl.uniformMatrix4fv(U.uS, false, S); gl.uniform1f(U.uBreath, opt.breath || 0); gl.uniform3fv(U.uMor, mor); gl.uniform4fv(U.uB, bd); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2);
-    gl.uniform1i(U.uPart, 0); geo(M.body, look.leg); geo(M.gar.top); geo(M.gar[look.leg]); if (hair === 'bun') geo(M.bun); if (hair !== 'none') { gl.uniform1i(U.uPart, 3); gl.uniform3fv(U.uComb, hair === 'bun' ? M.bun.at : crown); gl.uniform1f(U.uLayer, hair === 'bun' ? -1 : .6); gl.uniform1f(U.uThick, layers ? layers[1] : 0); geo(M.body, 'hair'); }
+    gl.uniform1f(U.uSty, sty); gl.uniform1i(U.uPart, 0); geo(M.body, slv + look.leg); geo(M.gar[slv]); geo(M.gar[look.leg]); if (hair === 'bun') geo(M.bun); if (hair !== 'none') { gl.uniform1i(U.uPart, 3); gl.uniform3fv(U.uComb, hair === 'bun' ? M.bun.at : crown); gl.uniform1f(U.uLayer, hair === 'bun' ? -1 : .6); gl.uniform1f(U.uThick, layers ? layers[1] : 0); geo(M.body, 'hair'); }
     gl.uniform1i(U.uPart, 2); gl.uniform1f(U.uBreath, 0); for (const p of props) { gl.uniform4fv(U.uB, p.b); geo(p.m); } gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sm2); gl.bindSampler(1, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm2); gl.bindSampler(0, cmp);
     const bw = look.skin === 'clay', lights = p => { gl.uniform1i(p.u.uT, 0); gl.uniform1i(p.u.uD, 1); gl.uniform3fv(p.u.uL, L); gl.uniform3fv(p.u.uRL, RL); gl.uniform3fv(p.u.uKey, mul(th.key, th.keyI)); gl.uniform3fv(p.u.uFill, mul(th.fill, th.fillI)); gl.uniform3fv(p.u.uRim, mul(th.rim, th.rimI)); gl.uniform3fv(p.u.uEye, K.eye); gl.uniformMatrix4fv(p.u.uM, false, K.m); gl.uniformMatrix4fv(p.u.uS, false, S); gl.uniform4fv(p.u.uCa, cp.a); gl.uniform4fv(p.u.uCb, cp.b); gl.uniform1f(p.u.uSat, 1); };
+    const inRoom = opt.room && roomPics; if (inRoom) { roomInit(); roomDraw(K, w / h, cam.fov, h); }
     if (opt.floor !== false) {
       gl.useProgram(FL.p); lights(FL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); const b = opt.matBox || [-.98, .92, -.34, .34];
-      gl.uniform3fv(FL.u.uFloor, hex(th.floor)); gl.uniform3fv(FL.u.uMat, hex(th.mat)); gl.uniform4f(FL.u.uBox, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2, opt.mat === false ? 0 : (b[1] - b[0]) / 2, opt.mat === false ? 0 : (b[3] - b[2]) / 2); gl.uniform1f(FL.u.uA, th.floorA); gl.uniform1f(FL.u.uRing, opt.ring == null ? -1 : opt.ring); gl.uniform3fv(FL.u.uRingC, hex(th.accent || '#e5484d').map(v => v ** (1 / 2.2))); gl.uniform2f(FL.u.uC, 0, 0);
+      gl.uniform3fv(FL.u.uFloor, hex(th.floor)); gl.uniform3fv(FL.u.uMat, hex(th.mat)); gl.uniform4f(FL.u.uBox, (b[0] + b[1]) / 2, (b[2] + b[3]) / 2, opt.mat === false ? 0 : (b[1] - b[0]) / 2, opt.mat === false ? 0 : (b[3] - b[2]) / 2); gl.uniform1f(FL.u.uA, inRoom ? 0 : th.floorA); gl.uniform1f(FL.u.uRing, opt.ring == null ? -1 : opt.ring); gl.uniform3fv(FL.u.uRingC, hex(th.accent || '#e5484d').map(v => v ** (1 / 2.2))); gl.uniform2f(FL.u.uC, 0, 0);
       gl.bindVertexArray(FL.v); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disable(gl.BLEND);
     }
     gl.enable(gl.DEPTH_TEST); gl.useProgram(PR.p); lights(PR); U = PR.u; const part = (k, col) => { gl.uniform1i(U.uPart, k); if (col) gl.uniform3fv(U.uCol, col); }, flex = (a, b, lo, hi) => sm(Math.acos(clamp(dot(nrm(a), nrm(b)), -1, 1)), lo, hi), leg = n => [j[n + 'L'].m, j[n + 'L'].a, j[n + 'L'].e], kn = n => { const [m, a, e] = leg(n); return flex(sub(m, a), sub(e, m), .5, 1.9); }, hp = n => { const [m, a] = leg(n); return flex(sub(m, a), mul(j.P[1], -1), .5, 1.7); };
-    gl.uniform4fv(U.uB, bd); gl.uniform1iv(U.uMask, MASK); gl.uniform1f(U.uBreath, opt.breath || 0); gl.uniform3fv(U.uMor, mor); gl.uniform3fv(U.uER, X.eyer.slice(0, 3)); gl.uniform3fv(U.uEL, X.eyel.slice(0, 3)); gl.uniform1f(U.uBrow, male ? 1 : 0); gl.uniform1f(U.uLips, male ? .2 : .75); gl.uniform1f(U.uAo, .9);
+    gl.uniform4fv(U.uB, bd); gl.uniform1iv(U.uMask, MASK); gl.uniform1f(U.uBreath, opt.breath || 0); gl.uniform3fv(U.uMor, mor); gl.uniform3fv(U.uER, X.eyer.slice(0, 3)); gl.uniform3fv(U.uEL, X.eyel.slice(0, 3)); gl.uniform1f(U.uBrow, male ? 1 : 0); gl.uniform1f(U.uLips, male ? .2 : .75); gl.uniform1f(U.uAo, .9); gl.uniform1f(U.uSty, sty);
     const hc = hex(bw && look.hairc === '#2a211d' ? '#1c1a19' : look.hairc || '#1d1613'); gl.uniform3fv(U.uHairC, hc); gl.uniform4f(U.uFold, kn('r'), kn('l'), hp('r'), hp('l')); const q = X.J['r-knee'], g = X.J['r-upper-leg']; gl.uniform3f(U.uKn, q[0], q[1], q[2]); gl.uniform3f(U.uHp, g[0], g[1], g[2]);
-    gl.uniform1f(U.uSat, bw ? .0 : 1); gl.uniform1f(U.uLayer, hair === 'bun' ? -1 : 0); part(0, hex(SKINS[look.skin] || SKINS.clay)); geo(M.body, look.leg);
+    gl.uniform1f(U.uSat, bw ? .0 : 1); gl.uniform1f(U.uLayer, hair === 'bun' ? -1 : 0); part(0, hex(SKINS[look.skin] || SKINS.clay)); geo(M.body, slv + look.leg);
     part(5); for (const e of M.eyes) geo(e); part(6); geo(M.lash);
-    gl.uniform1f(U.uSat, 1); part(1, hex(look.bot)); gl.uniform1f(U.uWaist, male ? 0 : 1); geo(M.gar[look.leg]); part(1, hex(look.top)); gl.uniform1f(U.uWaist, 0); geo(M.gar.top); gl.uniform1f(U.uSat, bw ? .25 : 1);
+    gl.uniform1f(U.uSat, 1); part(1, hex(look.bot)); gl.uniform1f(U.uCloth, 2); gl.uniform1f(U.uWaist, male ? 0 : 1); geo(M.gar[look.leg]); part(1, hex(look.top)); gl.uniform1f(U.uCloth, 1); gl.uniform1f(U.uWaist, 0); geo(M.gar[slv]); gl.uniform1f(U.uSat, bw ? .25 : 1);
     /* hair fades into the skin at its edge */
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); part(3); gl.uniform3fv(U.uComb, hair === 'bun' ? M.bun.at : crown); gl.uniform3fv(U.uBunX, hair === 'bun' ? M.bun.ax : nrm([-.5, 1, .1]));
     if (layers) { gl.uniform1f(U.uThick, layers[1]); for (let i = 0; i < layers[0]; i++) { gl.uniform1f(U.uLayer, i / (layers[0] - 1)); geo(M.body, 'hair'); } } else { geo(M.body, 'hair'); }
@@ -444,5 +518,5 @@ float dk=1.-mix(1.,s,.62)*mix(1.,oc,.8);float sh=clamp(dk,0.,1.)*.62*(1.-smooths
     gl.uniform1f(U.uSat, 1); part(2); gl.uniform1f(U.uBreath, 0); for (const p of props) { gl.uniform3fv(U.uCol, hex(p.c)); gl.uniform4fv(U.uB, p.b); geo(p.m); }
     gl.bindVertexArray(null); const x = target.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(cv, 0, 0); return { j };
   }
-  return { full, blend, tween, state, apart: (a, b) => { let m = len(sub(a.p, b.p)); for (const n of 'rl') m = Math.max(m, len(sub(a[n].an, b[n].an)) * .8, len(sub(a[n].wr, b[n].wr)) * .6); const q = quat(mm(a.P, tr(b.P))); return Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(q[3]))) * .5); }, alive, contacts, mirror, solve, fit, draw, setTheme, setLook, frame, SKINS, get look() { return look; }, get ok() { return init(); } };
+  return { align, shift, set bake(v) { BAKE = v; }, com, bearing, tip, full, blend, tween, state, steps: (a, b) => { let n = 0; for (const k of 'rl') { if (a[k].df && b[k].df && len(sub(a[k].an, b[k].an)) > .2) n++; } return n; }, apart: (a, b) => { let m = len(sub(a.p, b.p)); for (const n of 'rl') m = Math.max(m, len(sub(a[n].an, b[n].an)) * .8, len(sub(a[n].wr, b[n].wr)) * .6); const q = quat(mm(a.P, tr(b.P))); return Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(q[3]))) * .5); }, alive, contacts, mirror, solve, fit, draw, roomLoad, get room() { return !!roomPics; }, setTheme, setLook, frame, SKINS, get look() { return look; }, get ok() { return init(); } };
 })();

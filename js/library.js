@@ -12,3 +12,7 @@ const LIBRARY = {
     { id: 'd-off', n: ['Ngày nghỉ', 'Day off'], s: ['Đứng, ngồi, nằm. Cả người', 'Standing, seated, lying. Full body'], m: 'h', mins: 30 }],
   sport: k => ({ id: 'k-' + k, kind: k, m: 'y', mins: 12, f: Object.assign({}, KINDS[k].ar) }), first: ['gyml', 'run', 'ball', 'gymu', 'foot', 'racket']
 };
+/* Real photos. A set listed here shows photos/<id>.jpg; the others show the 3D body in the apartment. */
+const PHOTOS = ['a-calf', 'a-ham', 'a-hip', 'a-low', 'a-quad', 'a-sho', 'a-tsp', 'd-off', 'd-prime', 'k-ball', 'k-foot', 'k-gyml', 'k-gymu', 'k-racket', 'k-run', 's-eve', 's-hard', 's-late', 's-mind'];
+/* how far to lift each photo on a card (percent), so the words never cover the body */
+const LIFT = { 'k-gyml': 4, 'k-run': 15, 'k-ball': 7, 'k-gymu': 15, 'k-foot': 16, 'k-racket': 18, 'a-hip': 15, 'a-ham': 13, 'a-low': 6, 'a-sho': 15, 'a-quad': 10, 'a-tsp': 13, 'a-calf': 12 };

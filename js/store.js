@@ -9,7 +9,7 @@ const STORE = (() => {
   }
   const blank = () => ({
     main: {
-      at: 0, v: 2, ready: false, lang: '', theme: 'than', name: '', coach: '', look: {}, bl: 10, voice: true, sound: true, bed: 'stream', bv: .5, talk: 2, tune: 440, sleep: '23:00', after: '', remind: '', protect: [], rehab: false, block: [],
+      at: 0, v: 2, ready: false, lang: '', theme: 'than', name: '', coach: '', look: {}, bl: 10, voice: true, sound: true, bed: 'stream', bv: .5, yt: null, talk: 2, tune: 440, sleep: '23:00', after: '', remind: '', protect: [], rehab: false, block: [],
       tw: [[], [], [], [], [], [], []],            /* training on a normal week, Sunday first: [{k kind, t 'HH:MM', l 1-3, x title}] */
       cal: { on: false, at: 0, items: [] }         /* read from Google Calendar: [{date, t, k, l, x}] */
     },
