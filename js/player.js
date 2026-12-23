@@ -1,6 +1,6 @@
 /* The practice itself. Each posture has four parts: moving in (shown and spoken), settling, staying for a number of breaths, leaving.
    Nothing counts down in seconds. Tap anywhere to pause. */
-const ICON = { list: 'M4 4.500h7v7H4zM13.500 4.500H20v7h-6.500zM4 14h7v5.500H4zM13.500 14H20v5.500h-6.500z', me: 'M12 12.500a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.600 3.800-5.200 7.500-5.200s6.700 1.600 7.500 5.200', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', sound: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11', mute: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', today: 'M12 3.500a8.500 8.500 0 100 17 8.500 8.500 0 000-17zM12 8v4.500l3 1.800', week: 'M4 6.500h16v13H4zM4 10.500h16M8.500 4v4M15.500 4v4', coach: 'M4 5.500h16v10.500h-9l-4.500 3.500V16H4z', book: 'M5 4.500h11.500a2.500 2.500 0 012.500 2.500v12.500H7.500A2.500 2.500 0 015 17zM5 17a2.500 2.500 0 012.500-2.500H19', tv: 'M3.500 5h17v11h-17zM8.500 20h7M12 16v4', note: 'M9 18V5.500l10-2V16M9 18a2.800 2.800 0 11-5.600 0A2.800 2.800 0 019 18zM19 16a2.800 2.800 0 11-5.600 0 2.800 2.800 0 015.600 0z', noteoff: 'M9 18V5.500l10-2V16M9 18a2.800 2.800 0 11-5.600 0A2.800 2.800 0 019 18zM19 16a2.800 2.800 0 11-5.600 0 2.800 2.800 0 015.600 0zM3 3l18 18', cal: 'M4 6.500h16v13H4zM4 10.500h16M8.500 4v4M15.500 4v4M9 15l2 2 4-4' };
+const ICON = { list: 'M4 4.500h7v7H4zM13.500 4.500H20v7h-6.500zM4 14h7v5.500H4zM13.500 14H20v5.500h-6.500z', me: 'M12 12.500a4 4 0 100-8 4 4 0 000 8zM4.500 20c.8-3.600 3.800-5.200 7.500-5.200s6.700 1.600 7.500 5.200', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', sound: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11', mute: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', today: 'M12 3.500a8.500 8.500 0 100 17 8.500 8.500 0 000-17zM12 8v4.500l3 1.800', week: 'M4 6.500h16v13H4zM4 10.500h16M8.500 4v4M15.500 4v4', coach: 'M4 5.500h16v10.500h-9l-4.500 3.500V16H4z', book: 'M5 4.500h11.500a2.500 2.500 0 012.500 2.500v12.500H7.500A2.500 2.500 0 015 17zM5 17a2.500 2.500 0 012.500-2.500H19', lock: 'M6.500 11h11v9h-11zM8.500 11V8a3.500 3.500 0 017 0v3', tv: 'M3.500 5h17v11h-17zM8.500 20h7M12 16v4', note: 'M9 18V5.500l10-2V16M9 18a2.800 2.800 0 11-5.600 0A2.800 2.800 0 019 18zM19 16a2.800 2.800 0 11-5.600 0 2.800 2.800 0 015.600 0z', noteoff: 'M9 18V5.500l10-2V16M9 18a2.800 2.800 0 11-5.600 0A2.800 2.800 0 019 18zM19 16a2.800 2.800 0 11-5.600 0 2.800 2.800 0 015.600 0zM3 3l18 18', cal: 'M4 6.500h16v13H4zM4 10.500h16M8.500 4v4M15.500 4v4M9 15l2 2 4-4' };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 const PLAYER = (() => {
@@ -40,7 +40,7 @@ P.outLine = leaving(prev, s);
     AUDIO.wake(); AUDIO.cast(spoken(s, from && from.from)); AUDIO.still(.5); AUDIO.arc(1, .5); AUDIO.bed(); P = { s, i: 0, from: (from && from.from) || '', done: 0, ph: 'in', u: 0, on: true, last: performance.now(), said: -1 }; if (from) { P.i = Math.min(from.i, s.steps.length - 1); P.done = from.done || 0; }
     dlg.setAttribute('aria-label', t('Buổi tập', 'Practice'));
     /* like a film: the body, one line of subtitles, and controls that appear when you touch the screen */
-    dlg.innerHTML = `<div class="pl" tabindex="-1"><h2 class="vh"></h2><div class="pl-fig"><div class="yth"></div><canvas></canvas></div><div class="veil"></div><button class="ic mut" data-p="mute"></button><div class="pl-top"><button class="ic" data-p="quit" aria-label="${t('Dừng buổi tập', 'End practice')}">${icon('x')}</button><div class="bar" aria-hidden="true"><i></i></div><button class="ic" data-p="sound"></button></div>
+    dlg.innerHTML = `<div class="pl" tabindex="-1"><h2 class="vh"></h2><div class="pl-fig"><div class="yth"></div><canvas></canvas></div><div class="veil"></div><div class="nxg" aria-hidden="true"></div><div class="nx" role="status"><canvas width="168" height="168" aria-hidden="true"></canvas><span><small></small><b></b></span></div><button class="ic mut" data-p="mute"></button><div class="pl-top"><button class="ic" data-p="quit" aria-label="${t('Dừng buổi tập', 'End practice')}">${icon('x')}</button><div class="bar" aria-hidden="true"><i></i></div><button class="ic" data-p="sound"></button></div>
       <div class="pl-low"><p class="cue" aria-live="polite"></p><div class="pl-ctl"><div><div class="from"></div><div class="row"><button class="ic big" data-p="back" aria-label="${t('Thế trước', 'Previous posture')}">${icon('back')}</button><button class="btn main" data-p="main"></button><button class="ic big" data-p="next" aria-label="${t('Thế tiếp', 'Next posture')}">${icon('next')}</button></div><button class="lnk" data-p="ease">${t('Hạ mức', 'Dial it down')}</button><p class="hint">${t('Màn hình sẽ tối dần. Chạm để hiện nút.', 'The screen will dim. Tap for controls.')}</p></div></div></div></div>`;
     if (!dlg.open) dlg.showModal(); document.documentElement.classList.add('in-practice'); THEME.cinema = true; THEME.apply(); bind(); P.hush = false; AUDIO.quiet(false); MUSIC.start($('.yth')); snd(); begin(); gate(); clearInterval(timer); timer = setInterval(tick, 100);
     try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }, () => { }); } catch (e) { } $('.pl').focus({ preventScroll: true });
@@ -61,7 +61,7 @@ P.outLine = leaving(prev, s);
   tall.addEventListener('change', gate);
   function snd() { const b = $('[data-p=sound]'), m = STORE.s.main, on = m.voice || m.sound || m.bed !== 'none' || m.yt; b.innerHTML = icon(on ? 'sound' : 'mute'); b.setAttribute('aria-label', t('Âm thanh và lời dẫn', 'Sound and guidance')); const u = $('.mut'); u.hidden = !MUSIC.live && m.bed === 'none'; u.innerHTML = icon(P.hush ? 'noteoff' : 'note'); u.setAttribute('aria-label', P.hush ? t('Bật nhạc', 'Music on') : t('Tắt nhạc', 'Music off')); u.setAttribute('aria-pressed', !!P.hush); }
   function begin() {
-    P.ph = 'in'; P.u = 0; P.said = -1; P.k = ''; plan(); const s = st(), w = W(), head = P.s.steps.slice(0, P.i + 1);
+    P.ph = 'in'; P.u = 0; P.said = -1; P.k = ''; P.nx = 0; const pl = $('.pl'); if (pl) pl.classList.remove('peek', 'soon'); plan(); const s = st(), w = W(), head = P.s.steps.slice(0, P.i + 1);
     const same = P.i && P.s.steps[P.i - 1].id === s.id, called = naming(s);
     /* one line for each part of the way: leaving, each shape between, arriving */
     P.script = P.i ? [P.outLine, ...P.say, s.k !== 'pose' ? P.entry : same ? called : tx(w.in)] : P.say; P.call = same ? '' : called; P.sp = -1; if (P.i) AUDIO.bowl(.5); else AUDIO.say(P.say); try { P.i && navigator.vibrate && navigator.vibrate(25); } catch (e) { } paint(); keep();
@@ -74,6 +74,8 @@ P.outLine = leaving(prev, s);
     else if (P.ph === 'stay') {
       const s = st(), C = P.cues; let i = P.said; while (i < C.length - 1 && C[i + 1].u <= P.u) i++; if (i !== P.said) { P.said = i; if (C[i].x && !(i === 0 && P.heard === C[i].x)) AUDIO.say(C[i].x, AUDIO.talking); P.heard = ''; cue(); if (C[i].k !== (C[i - 1] || {}).k) paint(); }
       const b = BREATH.at(pat(s), P.u); if (s.k === 'breath' && !s.quiet && b.k !== P.k) { P.k = b.k; if (b.k === 'in') AUDIO.air(1, pat(s)[0]); if (b.k === 'out') AUDIO.air(0, pat(s)[2]); }
+      /* eyes closed: the next shape is announced before the change, the screen warms so the light reaches closed eyelids, and the card is there when you peek */
+      const nx = P.s.steps[P.i + 1], left = P.stay - P.u; if (nx) { if (!P.nx && left <= Math.min(20, P.stay * .6)) { P.nx = 1; peek(nx); } if (P.nx === 1 && left <= Math.min(9, P.stay * .4)) { P.nx = 2; soon(nx); } }
       if (P.u >= P.stay) { go(1); return; }
     }
     sound(); settle();
@@ -81,6 +83,16 @@ P.outLine = leaving(prev, s);
   }
   /* the background follows the practice: full when you arrive, lower as you stay, gone in the long rest */
   function sound() { const [v, secs] = GUIDE.bed(P, st()); AUDIO.arc(v, secs); if (P.on) AUDIO.breath(BREATH.at(P.ph === 'stay' ? pat(st()) : BREATH.of(bl()), P.ph === 'stay' ? P.u : P.age || 0).v); }
+  const nxName = n => n.k === 'pose' ? (n.id === st().id && n.side ? t('Đổi bên', 'Other side') + ', ' + tx(WORDS[n.id].n).toLowerCase() : tx(WORDS[n.id].n)) : WORDS[n.id] ? tx(WORDS[n.id].n) : t('Nằm yên và thở', 'Lie still and breathe');
+  function nxDir(n) { try { const h1 = FIG.state(P.r.B).p[1]; if (n.k !== 'pose') return h1 > .3 ? -1 : 0; const h2 = FIG.state(STAGE.rig(n.id, n.side || '').A).p[1]; return h2 - h1 > .12 ? 1 : h2 - h1 < -.12 ? -1 : 0; } catch (e) { return 0; } }
+  function peek(n) {
+    const c = $('.nx'); if (!c) return; c.querySelector('small').textContent = t('Tiếp theo', 'Next'); c.querySelector('b').textContent = nxName(n); const cv = c.querySelector('canvas'); cv.hidden = n.k !== 'pose';
+    if (n.k === 'pose') try { const r = STAGE.rig(n.id, n.side || ''), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); FIG.draw(cv, r.B, STAGE.cam(r, 1, 1.08, false), { matBox: r.box, eyes: .2 }); } catch (e) { cv.hidden = true; }
+    $('.pl').classList.add('peek');
+  }
+  function soon(n) {
+    const d = nxDir(n); AUDIO.ahead(d); AUDIO.say(t('Chuẩn bị. Tiếp theo: ', 'Get ready. Next: ') + nxName(n) + '.', true); try { navigator.vibrate && navigator.vibrate([30, 120, 30]); } catch (e) { } $('.pl').classList.add('soon');
+  }
   function enter() { const s = st(); if (!P.i) P.till = performance.now() + 1500; P.u = 0; P.ph = P.set ? 'set' : 'stay'; P.said = -1; if (!P.i) AUDIO.bowl(.8); P.heard = P.i && st().k !== 'pose' ? P.entry : ''; paint(); }
   function go(d) { const n = P.i + d; if (n >= P.s.steps.length) return finish(); if (d < 0 && P.ph !== 'in') { begin(); return; } P.i = Math.max(0, n); if (d < 0) { P.poseNow = P.camNow = null; } begin(); }
   function toggle() { P.on = !P.on; P.last = performance.now(); if (!P.on) { AUDIO.hush(); sound(); MUSIC.pause(); } else MUSIC.play(); paint(); keep(); }

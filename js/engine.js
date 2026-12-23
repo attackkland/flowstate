@@ -49,7 +49,7 @@ const ENGINE = (() => {
     if (a === b && prev.id === next.id && prev.side === next.side) return { via: [], say: [] }; return { via, say };
   }
   /* people need longer to change level than to change side: about six seconds a part, never under ten */
-  function moveSecs(prev, next) { const p = path(prev, next); if (!prev) return 20; if (prev.id === next.id && prev.side && next.side) return 14; if (!p.via.length) return 4; return Math.max(12, 6 + p.say.length * 7 + (POSE[next.id].still ? 8 : 4)); }
+  function moveSecs(prev, next) { const p = path(prev, next); if (!prev) return 20; if (prev.id === next.id && prev.side && next.side) return 6; if (!p.via.length) return 3; return Math.min(10, 4 + p.say.length * 2 + (POSE[next.id].still ? 1 : 0)); }
   const settle = 1.5;
   const staySecs = (s, bl) => s.k === 'nidra' ? s.secs : s.br * bl;
   function time(steps, bl = 10) { let t = 0; steps.forEach((s, i) => { t += moveSecs(steps[i - 1], s) + (s.k === 'pose' ? settle * bl : 0) + staySecs(s, bl); }); return t; }
