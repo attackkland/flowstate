@@ -73,6 +73,8 @@ The same code runs in both places.
 - `photos/`: real photos for the sets. Save one as `photos/<set id>.jpg`, then add its id to `PHOTOS` in `js/library.js`.
 - `js/people.js`: several people on one device, each with their own data and an optional PIN. Website only.
 - `js/orb.js`: the opening ball of light, 2D canvas.
+- `js/brain.js`: lets the coach run on the website with the person's own Anthropic API key, kept on their device and sent only to api.anthropic.com.
+- `js/dial.js`: the bedtime dial, a giant clock face you drag or flick, with motion blur while it spins.
 - `js/music.js`: up to three saved YouTube links. The chosen one plays on the TV in the 3D room, and the room light follows colours taken from the stills YouTube publishes for that video. Website only.
 - A set is done with the phone on its side. If rotation is locked, a button turns the picture.
 
