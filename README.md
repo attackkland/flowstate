@@ -72,7 +72,8 @@ The same code runs in both places.
 - `js/room.js` and `room/*.jpg`: the night apartment, built and lit in Blender with `tools/room.py` and `tools/city.py`, then packed by `tools/tex.py`.
 - `photos/`: real photos for the sets. Save one as `photos/<set id>.jpg`, then add its id to `PHOTOS` in `js/library.js`.
 - `js/people.js`: several people on one device, each with their own data and an optional PIN. Website only.
-- `js/ribbon.js`: the flow ribbon, bands twisted into a hyperboloid and lit in real time (WebGL). It opens the app and breathes behind Tonight on an eleven-second cycle.
+- `js/ribbon.js`: the knot, 72 bands between two rings, lit in real time (WebGL). On Tonight the harder the day, the tighter the twist; finishing the last set unwinds it.
+- `img/cloth.jpg`: the folds of the clothes, taken from two cloth simulations in Blender (`tools/cloth_sim.py`, `tools/cloth_tex.py`). `js/figure.js` lays them where the pose squeezes or twists the fabric.
 - `js/brain.js`: lets the coach run on the website with the person's own Anthropic API key, kept on their device and sent only to api.anthropic.com.
 - `js/dial.js`: the bedtime dial, a giant clock face you drag or flick, with motion blur while it spins.
 - `js/music.js`: up to three saved YouTube links. The chosen one plays on the TV in the 3D room, and the room light follows colours taken from the stills YouTube publishes for that video. Website only.

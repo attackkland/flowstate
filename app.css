@@ -198,23 +198,9 @@ body:has(#cbtn:not([hidden])) main>.page::after{content:"";display:block;height:
 #hello .pp b small,.ppl b small{display:block;font:500 13px/1.3 var(--bd,inherit);color:rgba(255,255,255,.66)}
 @media(min-width:900px){.today.ap .fig{align-self:center;height:76%;margin-right:4vw}}
 /* Tonight v7.7: the apartment photo, no body. Night always, whatever the theme: light words over the sky, the mat waiting below. */
-.today.ap.apt{--ink:#f7f5f0;--soft:rgba(247,245,240,.72);--line:rgba(255,255,255,.16);--pan:rgba(255,255,255,.1);--ghost:rgba(255,255,255,.12);color:var(--ink);background:#050608;isolation:isolate}
-.today.ap.apt .fig{position:absolute;inset:0 0 auto 0;height:66%;grid-area:auto;z-index:0;margin:0;overflow:hidden;align-self:auto}
-.today.ap.apt .fig::before,.today.ap.apt .fig::after{display:none}
-.today.ap.apt .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:34% 62%;filter:brightness(1.12) saturate(1.06);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent);transform-origin:40% 70%;animation:drift 38s ease-in-out infinite alternate;opacity:0;transition:opacity .9s ease}
-.today.ap.apt .fig img.in{opacity:1}
-.today.ap.apt::before{content:"";position:absolute;inset:0 0 auto;height:34%;z-index:1;pointer-events:none;background:linear-gradient(rgba(3,5,9,.6),rgba(3,5,9,.2) 66%,transparent)}
-.today.ap.apt .hd,.today.ap.apt .tp,.today.ap.apt .tx{z-index:2}
-.today.ap.apt h1,.today.ap.apt .dt{text-shadow:0 1px 18px rgba(0,0,0,.45)}
-.today.ap.apt .lnk{color:var(--soft)}
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.08) translate(-1%,-.6%)}}
-@media(prefers-reduced-motion:reduce){.today.ap.apt .fig img{animation:none;transition:none}}
 @media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
- .today.ap.apt .fig{inset:0 0 0 30%;height:auto;margin:0}
- .today.ap.apt .fig img{object-position:50% 66%;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
- .today.ap.apt::before{inset:0 auto 0 0;width:58%;height:auto;background:linear-gradient(90deg,rgba(5,6,8,.9),rgba(5,6,8,.55) 60%,transparent)}
 }
-.today.ap.apt .btn.wash{color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 /* SF is wider than the old condensed face: give the middle stat the room and set the values a touch smaller */
 .today.ap .read{grid-template-columns:repeat(3,auto);justify-content:space-between}.today.ap .read dt{font-size:12.5px}.today.ap .read dd{font-size:15px;letter-spacing:-.01em}.today.ap .read dt,.today.ap .read dd{white-space:nowrap}.today.ap .read>div{padding:0 12px}.today.ap .read>div:first-child{padding-left:0}.today.ap .read>div:last-child{padding-right:0}
 /* the coach's switch on the website: one card, one field, one button */
@@ -240,22 +226,15 @@ h1 .tm{all:unset;cursor:pointer;border-bottom:2px dotted color-mix(in srgb,curre
 [data-look=than]{--bg:#0c0d0e;--pan:#18191b}
 [data-look=than] body,[data-look=than] dialog,[data-look=than] #nav,[data-look=than] .st,[data-look=than] .sf{background-image:url(img/graphite.png);background-size:256px 256px}
 [data-look=than] :is(.btn.wash,.card,.kc,.cc,.sg button,.chips button,.ic.big,.cal,.warn,.chat .u p){background-image:url(img/graphite.png);background-size:256px 256px;background-position:61px 117px}
-.today.ap.apt{background:#050608 url(img/graphite.png) 0 0/256px 256px}
 /* the person's own words, set in Apple's serif italic: the one voice in the app that is theirs, not ours */
 .memo{margin:16px 0 0;max-width:31ch}
 .memo blockquote{margin:0;font:italic 400 19px/1.38 ui-serif,"New York","Iowan Old Style",Georgia,serif;letter-spacing:-.005em;color:var(--ink);text-wrap:pretty}
 .memo blockquote::before{content:"“"}.memo blockquote::after{content:"”"}
 .memo figcaption{margin-top:6px;font-size:13px;color:var(--soft)}
-.today.ap.apt .memo{margin-inline:auto;text-align:center;text-shadow:0 1px 16px rgba(0,0,0,.55)}
 /* a little lamp warmth where the room meets the words */
-.today.ap.apt::after{content:"";position:absolute;inset:auto 0 0;height:46%;z-index:1;pointer-events:none;background:radial-gradient(80% 60% at 85% 0%,rgba(255,170,110,.07),transparent 70%)}
-@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.apt .memo{margin-inline:0;text-align:left}}
 /* review 1: on Tonight the coach is glass, not a second red button; the words start below the bar */
 #cbtn.top{background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);min-height:44px;padding:0 16px 0 12px;font-weight:600}
 #cbtn.top svg{color:var(--mark,#ff7078)}
-.today.ap.apt .hd{padding-top:calc(58px + env(safe-area-inset-top,0px))}
-@media(orientation:landscape){.today.ap.apt .hd{padding-top:0}}
-@media(orientation:landscape) and (max-height:560px){.today.ap.apt .memo,.today.ap.apt .why{display:none}}
 /* review 2: their notes in the journal speak in the same serif voice as on Tonight */
 .log q,.page q{font:italic 400 17px/1.4 ui-serif,"New York","Iowan Old Style",Georgia,serif;color:var(--ink)}
 /* the floating coach button: glass everywhere, the accent lives in its icon; no glow ring */
@@ -265,43 +244,53 @@ h1 .tm{all:unset;cursor:pointer;border-bottom:2px dotted color-mix(in srgb,curre
 /* touch targets: 44 points, even inside a headline or a list */
 h1 .tm{display:inline-block;padding-block:6px;margin-block:-6px;line-height:inherit}
 .kc li a{display:inline-block;padding-block:12px;margin-block:-12px}
-/* Tonight v7.9, lean: no picture, no room. Stone surface, the time as the hero, one red button */
-.today.ap.lean{grid-template-rows:auto minmax(0,1fr) auto;min-height:calc(100svh - var(--nav))}
-.today.ap.lean .hd{grid-row:2;align-self:center;text-align:left;justify-items:start;padding:0 24px 24px;gap:10px}
-.today.ap.lean .dt{font-size:14px;font-weight:500}
-.today.ap.lean h1{font:700 clamp(34px,9vw,48px)/1.05 var(--hd);letter-spacing:-.02em}
-.today.ap.lean h1:has(.tm){font-size:22px;font-weight:600;color:var(--soft);letter-spacing:0}
-.today.ap.lean h1 .tm{display:block;margin:2px 0 0 -4px;padding:0;border:0;font:600 clamp(88px,27vw,132px)/.95 var(--hd);letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .2s}
-.today.ap.lean h1 .tm:active{opacity:.6}
-.today.ap.lean .why{max-width:32ch}
-.today.ap.lean .memo{margin:8px 0 0;padding-left:14px;border-left:2px solid var(--acc);text-align:left}
-.today.ap.lean .memo blockquote{font-size:18px}
-.today.ap.lean .tx{grid-row:3;padding:0 20px 18px}
-.today.ap.lean .read{border-top:1px solid var(--line);padding-top:14px}
-@media(orientation:portrait) and (max-height:700px){.today.ap.lean h1 .tm{font-size:84px}.today.ap.lean .memo{display:none}}
-@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
- .today.ap.lean{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(320px,440px);column-gap:clamp(24px,5vw,80px);padding-inline:clamp(24px,5vw,72px)}
- .today.ap.lean .tp{grid-column:1/-1}.today.ap.lean .hd{grid-column:1;grid-row:2;padding:0 0 24px}.today.ap.lean .tx{grid-column:2;grid-row:2;align-self:center;padding:0 0 24px}
-}
-@media(orientation:landscape) and (max-height:560px){.today.ap.lean h1 .tm{font-size:72px}.today.ap.lean .memo,.today.ap.lean .why{display:none}.today.ap.lean .dt{display:block}}
 /* no photo behind it any more: the Tonight coach button follows the theme like everywhere else */
 #cbtn.top{background:color-mix(in srgb,var(--pan) 70%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 #cbtn.top svg{color:var(--acc)}
-/* the flow ribbon: on the entry screen it is the whole picture; behind Tonight it breathes quietly on the right */
+/* the knot on the entry screen */
 #hello canvas{opacity:1}
 #hello .msg,#hello h1,#hello p{text-shadow:0 2px 24px rgba(0,0,0,.85)}
 #hello::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 40% at 20% 18%,rgba(0,0,0,.7),transparent 75%)}
-.today.ap.lean{position:relative;isolation:isolate}
-.today.ap.lean>*:not(.rib){position:relative;z-index:1}
-.today.ap.lean .rib{position:absolute;inset:0 0 auto 0;width:100%;height:78%;z-index:0;pointer-events:none;opacity:.72;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
-[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.5}
-@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.lean .rib{height:100%;-webkit-mask:linear-gradient(90deg,transparent 15%,#000 55%);mask:linear-gradient(90deg,transparent 15%,#000 55%)}}
-/* calmer behind the words: the ribbon keeps to the right and fades before the time and the buttons */
-.today.ap.lean .rib{opacity:.5;-webkit-mask:linear-gradient(90deg,transparent 18%,#000 78%),linear-gradient(#000 40%,transparent 92%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 18%,#000 78%),linear-gradient(#000 40%,transparent 92%);mask-composite:intersect}
-[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.3}
-@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.lean .rib{opacity:.6;-webkit-mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%);mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%)}}
-.today.ap.lean .rib{opacity:.68}[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.2}
 /* the website's first screen: the flow ribbon in place of the 3D room */
 .wel.rw .fig{inset:0 0 28% 0}
 @media(orientation:landscape){.wel.rw .fig{inset:0 0 0 30%}}
 @media(orientation:landscape){.wel.rw .fig{inset:0;-webkit-mask:linear-gradient(90deg,transparent 22%,#000 55%);mask:linear-gradient(90deg,transparent 22%,#000 55%)}}
+
+/* Tonight, v8: the knot. One time, one shape that says how the day was, one button.
+   The canvas lies above the big figures and below every other word, so the bands can pass in front of and behind the time. */
+.today.ap.knot{position:relative;isolation:isolate;overflow:hidden;grid-template-rows:auto auto minmax(0,1fr) auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.knot .rib{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;-webkit-mask:linear-gradient(#000 50%,rgba(0,0,0,.28) 60%,transparent 74%),linear-gradient(90deg,rgba(0,0,0,.18),#000 62%);-webkit-mask-composite:source-in;mask:linear-gradient(#000 50%,rgba(0,0,0,.28) 60%,transparent 74%),linear-gradient(90deg,rgba(0,0,0,.18),#000 62%);mask-composite:intersect;transition:opacity .5s}
+.knot.today.ap .tp{z-index:4;grid-row:1}
+.knot.today.ap .hd{z-index:auto;position:static;grid-row:2;text-align:left;justify-items:start;gap:4px;padding:26px 24px 0}
+.knot .dt,.knot .why,.knot .lb,.knot .memo{position:relative;z-index:3}
+.knot.today.ap .dt{font-size:14px;font-weight:500}
+.knot.today.ap h1{font:700 clamp(38px,11vw,60px)/1.02 var(--hd);letter-spacing:-.025em;max-width:9ch;position:relative;z-index:3}
+.knot.today.ap h1:has(.tm){position:static;max-width:none;font:600 20px/1.2 var(--hd);color:var(--soft);letter-spacing:0}
+.knot h1 .tm{display:block;margin:4px 0 2px -5px;padding:0;border:0;font:600 clamp(92px,28.5vw,148px)/.92 var(--hd);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.knot.today.ap .why{font-size:17px;color:var(--ink);max-width:21ch;margin-top:8px;text-wrap:balance}
+.knot.today.ap .tx{z-index:3;grid-row:4;padding:0 20px 14px;gap:14px}
+.knot .memo{margin:14px 0 0;max-width:23ch}.knot .memo blockquote{font-size:16.5px;line-height:1.38}.knot .memo figcaption{margin-top:3px}
+.knot .read{border-top:1px solid var(--line);padding-top:14px!important}
+.knot .btn.wash{background:none!important;box-shadow:inset 0 0 0 1px var(--line);min-height:48px;font-size:15px}
+.knot .hd,.knot .tx,.knot .tp{transition:opacity .38s ease,transform .5s cubic-bezier(.5,0,.8,.4)}
+.knot.go .hd{opacity:0;transform:translateY(-14px)}.knot.go .tx{opacity:0;transform:translateY(18px)}.knot.go .tp{opacity:0}.knot.go .rib{-webkit-mask:none;mask:none}
+body:has(.knot.go) #cbtn{opacity:0;transition:opacity .3s}
+@media(orientation:portrait) and (max-height:740px){.knot .memo{display:none}.knot.today.ap .hd{padding-top:10px}.knot h1 .tm{font-size:min(27vw,108px)}}
+@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
+ .today.ap.knot{grid-template:auto minmax(0,1fr) auto/minmax(320px,440px) minmax(0,1fr);padding-inline:clamp(24px,5vw,72px)}
+ .knot.today.ap .tp{grid-column:1/-1;margin-inline:calc(-1*clamp(24px,5vw,72px))}.knot.today.ap .hd{grid-column:1/-1;grid-row:2;align-self:center;padding:0 0 12px}.knot.today.ap .tx{grid-column:1;grid-row:3;padding:0 0 clamp(14px,5vh,44px)}
+ .knot .rib{-webkit-mask:linear-gradient(90deg,transparent 12%,#000 44%);mask:linear-gradient(90deg,transparent 12%,#000 44%);-webkit-mask-composite:source-over;mask-composite:add}
+ .knot h1 .tm{font-size:clamp(92px,24vh,220px)}
+}
+@media(orientation:landscape) and (max-height:560px){.knot h1 .tm{font-size:76px}.knot .memo,.knot.today.ap .why,.knot .read{display:none}.knot.today.ap .dt{display:block}.today.ap.knot{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,400px)}.knot.today.ap .hd{grid-column:1;grid-row:2}.knot.today.ap .tx{grid-column:2;grid-row:2;align-self:center;padding-bottom:10px}.knot .rib{-webkit-mask:linear-gradient(90deg,#000 50%,transparent 76%);mask:linear-gradient(90deg,#000 50%,transparent 76%)}}
+
+/* the bands never run through small words */
+@media(orientation:portrait){.knot.today.ap .tx::before{content:"";position:absolute;z-index:-1;inset:-46px 0 0;pointer-events:none;background:linear-gradient(transparent,var(--bg) 52px)}}
+@media(orientation:landscape) and (max-height:560px){.knot .rib{-webkit-mask:linear-gradient(90deg,#000 36%,transparent 49%);mask:linear-gradient(90deg,#000 36%,transparent 49%)}}
+/* the greeting leaves first, then the light */
+#hello.bye>div{opacity:0;transition:opacity .26s}#hello.bye{transition-delay:.2s}
+@media(min-width:900px) and (orientation:landscape) and (min-height:561px){.knot .rib{-webkit-mask:linear-gradient(90deg,transparent 30%,#000 60%);mask:linear-gradient(90deg,transparent 30%,#000 60%)}}
+/* lying on its side: one row of controls, so the legs stay in sight while he gets into the posture */
+@media(orientation:landscape) and (max-height:560px){.pl-ctl{max-width:600px}.pl-ctl>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px}.from{flex:0 0 100%;min-width:0}.from:empty{display:none}.from .chips{justify-content:safe center}.pl-ctl .row{flex:0 1 380px;grid-template-columns:50px minmax(0,1fr) 50px}.pl-ctl .btn.main,.pl-ctl .ic.big{min-height:50px;height:50px}.pl-ctl .ic.big{width:50px}.pl-low{background:linear-gradient(transparent,rgba(0,0,0,.6) 70%)}}
+.turned .pl-ctl{max-width:600px}.turned .pl-ctl>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px}.turned .from{flex:0 0 100%;min-width:0}.turned .from:empty{display:none}.turned .from .chips{justify-content:safe center}.turned .pl-ctl .row{flex:0 1 380px;grid-template-columns:50px minmax(0,1fr) 50px}.turned .pl-ctl .btn.main,.turned .pl-ctl .ic.big{min-height:50px;height:50px}.turned .pl-ctl .ic.big{width:50px}.turned .pl-low{background:linear-gradient(transparent,rgba(0,0,0,.6) 70%)}
+.calm .pl-low,.turned .calm .pl-low{background:none}
