@@ -14,5 +14,8 @@ const LIBRARY = {
 };
 /* Real photos. A set listed here shows photos/<id>.jpg; the others show the 3D body in the apartment. */
 const PHOTOS = ['a-calf', 'a-ham', 'a-hip', 'a-low', 'a-quad', 'a-sho', 'a-tsp', 'd-off', 'd-prime', 'k-ball', 'k-foot', 'k-gyml', 'k-gymu', 'k-racket', 'k-run', 's-eve', 's-hard', 's-late', 's-mind'];
+/* sports with no photo of their own borrow the closest one, so no card falls back to the 3D body */
+const PHOTO_OF = { 'k-gym': 'a-low', 'k-hiit': 'd-off', 'k-pilates': 'a-hip', 'k-swim': 'a-sho', 'k-bike': 'a-quad', 'k-volley': 'k-gymu', 'k-tennis': 'k-racket', 'k-box': 'a-tsp', 'k-dance': 'a-quad', 'k-climb': 'a-sho', 'k-walk': 'a-calf', 'k-other': 'a-ham' };
+const photoOf = id => PHOTOS.includes(id) ? id : PHOTO_OF[id] || '';
 /* how far to lift each photo on a card (percent), so the words never cover the body */
-const LIFT = { 'k-gyml': 4, 'k-run': 15, 'k-ball': 7, 'k-gymu': 15, 'k-foot': 16, 'k-racket': 18, 'a-hip': 15, 'a-ham': 13, 'a-low': 6, 'a-sho': 15, 'a-quad': 10, 'a-tsp': 13, 'a-calf': 12 };
+const LIFT = { 'd-off': 6, 'k-gyml': 4, 'k-run': 15, 'k-ball': 7, 'k-gymu': 15, 'k-foot': 16, 'k-racket': 18, 'a-hip': 15, 'a-ham': 13, 'a-low': 6, 'a-sho': 15, 'a-quad': 10, 'a-tsp': 13, 'a-calf': 12 };
