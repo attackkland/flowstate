@@ -313,15 +313,15 @@ body{min-height:100vh;min-height:100dvh}
 .knot .two{justify-content:space-between}.knot.ok .two{justify-content:flex-start;gap:24px}
 .knot.today.ap:not(:has(.tm)) h1{max-width:7ch;font-size:clamp(46px,14vw,76px)}
 .knot.go::after{opacity:0;transition:opacity .4s}
-[data-look=reu] .rib,[data-look=reu] .bands i{filter:hue-rotate(78deg) saturate(.45) brightness(1.5)}
-[data-look=hoang] .rib,[data-look=hoang] .bands i{filter:hue-rotate(14deg) saturate(.8) brightness(1.25)}
+[data-look=reu] .bands i{filter:hue-rotate(78deg) saturate(.45) brightness(1.5)}
+[data-look=hoang] .bands i{filter:hue-rotate(14deg) saturate(.8) brightness(1.25)}
 /* greeting: one name, one true thing about the day */
 #hello::after{background:linear-gradient(rgba(0,0,0,.42),transparent 40%)}#hello::before{content:none}
 #hello h1{font-size:clamp(64px,19vw,120px);letter-spacing:-.035em}#hello>div>.sub{font-size:23px;line-height:1.3;font-weight:500;margin-top:4px;max-width:12em}
 .wel.rw .fig{inset:0!important;-webkit-mask:none!important;mask:none!important}.wel.rw .fig canvas{width:100%;height:100%}.wel.rw h1{font-size:clamp(40px,11.4vw,68px);line-height:1.04;letter-spacing:-.03em}.wel.rw .w{background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 84%,transparent) 30%,var(--bg) 62%)}
 @media(orientation:landscape){.wel.rw .w{background:linear-gradient(90deg,var(--bg) 20%,transparent)}}
 /* the end of a set: the band comes undone behind the words */
-.after{position:relative;isolation:isolate}.after .fin{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.16) 34%,#000 74%);mask:linear-gradient(90deg,rgba(0,0,0,.16) 34%,#000 74%)}
+.after{position:relative;isolation:isolate}.after .fin{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;}
 @media(orientation:landscape){.after>div{margin-left:clamp(20px,6vw,96px);max-width:520px}}.after .big{font-size:clamp(40px,10vw,68px);letter-spacing:-.03em;line-height:1.02}
 .win .now i:after{background:var(--ink)}.win .on i{background:var(--ink)}
 .turned .after .fin{position:absolute}
@@ -337,12 +337,12 @@ body{min-height:100vh;min-height:100dvh}
 .bands i{background-size:215px 215px}@media(min-width:700px){.bands i{background-size:320px 320px}}
 /* the set is over: nothing left to pull on, so the last button is not red */
 .after .btn.main.calm{background:var(--ink);color:var(--bg)}
-@media(orientation:portrait){.after .fin{-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.10) 30%,rgba(0,0,0,.72) 88%);mask:linear-gradient(90deg,rgba(0,0,0,.10) 30%,rgba(0,0,0,.72) 88%)}}
-/* the light themes: ink needs paper behind it, so the band begins under the words, and its folds are lifted out of black */
+/* the light themes: ink needs paper behind it, so the band begins under the words (silk.js draws the fade) */
 :is([data-look=giay],[data-look=bien]) .bands i{filter:brightness(1.6) saturate(.9)}
-@media(orientation:portrait){:is([data-look=giay],[data-look=bien]) .knot .rib{-webkit-mask:linear-gradient(transparent 38%,#000 53%)!important;mask:linear-gradient(transparent 38%,#000 53%)!important}:is([data-look=giay],[data-look=bien]) .knot::after{height:42%}:is([data-look=giay],[data-look=bien]) .after .fin{-webkit-mask:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.5) 100%);mask:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.5) 100%)}}
-@media(orientation:landscape){:is([data-look=giay],[data-look=bien]) .knot .rib{-webkit-mask:linear-gradient(90deg,transparent 46%,#000 66%)!important;mask:linear-gradient(90deg,transparent 46%,#000 66%)!important}}
-@media(orientation:landscape) and (max-height:560px){:is([data-look=giay],[data-look=bien]) .knot .rib{-webkit-mask:linear-gradient(90deg,transparent 28%,#000 37%,#000 41%,transparent 48%)!important;mask:linear-gradient(90deg,transparent 28%,#000 37%,#000 41%,transparent 48%)!important}}
+@media(orientation:portrait){:is([data-look=giay],[data-look=bien]) .knot::after{height:42%}}
 @media(min-width:700px) and (min-height:561px){:is([data-look=giay],[data-look=bien]) .knot .tp .ic{background:var(--pan)}}
 @media(max-width:360px){.knot .two{gap:10px}.knot .two .lnk{font-size:14px;padding-inline:2px;white-space:nowrap}}
 @media(orientation:portrait) and (max-height:600px){.today.ap.knot{min-height:calc(100dvh - var(--nav))}.knot.today.ap .dt{display:none}.knot.today.ap:not(:has(.tm)) h1{font-size:40px}.knot h1 .tm{font-size:76px}.knot .jk{margin-top:6px}.knot .say .ld{font-size:23px}.knot .say p{font-size:16px}.knot .two .lnk{min-height:44px;padding-block:0}}
+/* smooth on a phone: nothing blurs what is behind it while the picture moves, and words arrive by fading, not by coming into focus */
+#cbtn,#cbtn.top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@keyframes blurin{from{opacity:0;transform:translateY(8px)}}#hello.bye{filter:none;transform:none;transition:opacity .7s}
