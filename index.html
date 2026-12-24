@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Flowstate</title>
+<!-- only code from this site and YouTube's player may run; the page may talk only to the hosts listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://*.googleusercontent.com https://developers.google.com; media-src 'self' blob: data:; connect-src 'self' data: blob: https://api.anthropic.com https://www.googleapis.com https://www.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
@@ -27,15 +30,14 @@
 <dialog id="player"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Flowstate needs JavaScript.</noscript>
-<script src="js/body.js"></script>
-<script src="js/room.js"></script>
+<script src="js/skel.js"></script>
 <script src="js/figure.js"></script>
 <script src="js/poses.js"></script>
 <script src="js/words.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/store.js"></script>
 <script src="js/stage.js"></script>
-<script src="js/config.js"></script><script src="js/people.js"></script><script src="js/ribbon.js"></script><script src="js/brain.js"></script><script src="js/dial.js"></script>
+<script src="js/config.js"></script><script src="js/people.js"></script><script src="js/silk.js"></script><script src="js/humor.js"></script><script src="js/brain.js"></script><script src="js/dial.js"></script>
 <script src="js/account.js"></script>
 <script src="js/library.js"></script>
 <script src="js/calendar.js"></script>
@@ -45,6 +47,5 @@
 <script src="js/player.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/app.js"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
