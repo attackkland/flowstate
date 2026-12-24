@@ -265,3 +265,25 @@ h1 .tm{all:unset;cursor:pointer;border-bottom:2px dotted color-mix(in srgb,curre
 /* touch targets: 44 points, even inside a headline or a list */
 h1 .tm{display:inline-block;padding-block:6px;margin-block:-6px;line-height:inherit}
 .kc li a{display:inline-block;padding-block:12px;margin-block:-12px}
+/* Tonight v7.9, lean: no picture, no room. Stone surface, the time as the hero, one red button */
+.today.ap.lean{grid-template-rows:auto minmax(0,1fr) auto;min-height:calc(100svh - var(--nav))}
+.today.ap.lean .hd{grid-row:2;align-self:center;text-align:left;justify-items:start;padding:0 24px 24px;gap:10px}
+.today.ap.lean .dt{font-size:14px;font-weight:500}
+.today.ap.lean h1{font:700 clamp(34px,9vw,48px)/1.05 var(--hd);letter-spacing:-.02em}
+.today.ap.lean h1:has(.tm){font-size:22px;font-weight:600;color:var(--soft);letter-spacing:0}
+.today.ap.lean h1 .tm{display:block;margin:2px 0 0 -4px;padding:0;border:0;font:600 clamp(88px,27vw,132px)/.95 var(--hd);letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .2s}
+.today.ap.lean h1 .tm:active{opacity:.6}
+.today.ap.lean .why{max-width:32ch}
+.today.ap.lean .memo{margin:8px 0 0;padding-left:14px;border-left:2px solid var(--acc);text-align:left}
+.today.ap.lean .memo blockquote{font-size:18px}
+.today.ap.lean .tx{grid-row:3;padding:0 20px 18px}
+.today.ap.lean .read{border-top:1px solid var(--line);padding-top:14px}
+@media(orientation:portrait) and (max-height:700px){.today.ap.lean h1 .tm{font-size:84px}.today.ap.lean .memo{display:none}}
+@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
+ .today.ap.lean{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(320px,440px);column-gap:clamp(24px,5vw,80px);padding-inline:clamp(24px,5vw,72px)}
+ .today.ap.lean .tp{grid-column:1/-1}.today.ap.lean .hd{grid-column:1;grid-row:2;padding:0 0 24px}.today.ap.lean .tx{grid-column:2;grid-row:2;align-self:center;padding:0 0 24px}
+}
+@media(orientation:landscape) and (max-height:560px){.today.ap.lean h1 .tm{font-size:72px}.today.ap.lean .memo,.today.ap.lean .why{display:none}.today.ap.lean .dt{display:block}}
+/* no photo behind it any more: the Tonight coach button follows the theme like everywhere else */
+#cbtn.top{background:color-mix(in srgb,var(--pan) 70%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#cbtn.top svg{color:var(--acc)}
