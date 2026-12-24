@@ -301,3 +301,7 @@ h1 .tm{display:inline-block;padding-block:6px;margin-block:-6px;line-height:inhe
 [data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.3}
 @media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.lean .rib{opacity:.6;-webkit-mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%);mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%)}}
 .today.ap.lean .rib{opacity:.68}[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.2}
+/* the website's first screen: the flow ribbon in place of the 3D room */
+.wel.rw .fig{inset:0 0 28% 0}
+@media(orientation:landscape){.wel.rw .fig{inset:0 0 0 30%}}
+@media(orientation:landscape){.wel.rw .fig{inset:0;-webkit-mask:linear-gradient(90deg,transparent 22%,#000 55%);mask:linear-gradient(90deg,transparent 22%,#000 55%)}}
