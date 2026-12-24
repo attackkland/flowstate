@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),D=__dirname+'/../js/';const c=vm.createContext({console,document:{},atob:x=>Buffer.from(x,'base64').toString('binary')});
-vm.runInContext(['body','figure','poses','words','engine'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+';globalThis.X={POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN,ETHICS,NIDRA}',c);const {POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN}=c.X;
+vm.runInContext(['skel','body','figure','poses','words','engine'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+';globalThis.X={POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN,ETHICS,NIDRA}',c);const {POSES,POSE,WORDS,AREAS,AREA_IDS,METHODS,KINDS,ENGINE,BETWEEN}=c.X;
 let bad=0,n=0;const ok=(x,m)=>{n++;if(!x){bad++;if(bad<30)console.log('FAIL',m)}};
 for(const p of POSES){const w=WORDS[p.id];ok(w,p.id+' words');for(const k of['n','in','out','easy','care'])ok(w[k].length===2,p.id+k);ok(w.cue.length===2&&w.cue[0].length===2,p.id+'cue');for(const a of[...Object.keys(p.ar),...Object.keys(p.sx)])ok(AREA_IDS.includes(a),p.id+a);ok(!/!|—/.test(JSON.stringify(w)),p.id+' tone')}
 for(const a of POSES)for(const b of POSES){const r=ENGINE.path({id:a.id,side:''},{id:b.id,side:'x'});ok(r.say.every(Boolean),a.id+'>'+b.id);{const m=ENGINE.moveSecs({id:a.id,side:''},{id:b.id,side:''});ok(m>=3&&m<=10,'ms')}}

@@ -1,6 +1,6 @@
 // how natural is each transition: floor, sliding, jumps, speed of every joint
 const fs=require('fs'),vm=require('vm'),D=__dirname+'/../js/';const c=vm.createContext({console,performance,document:{},atob:x=>Buffer.from(x,'base64').toString('binary')});
-vm.runInContext(['body','figure','poses','words','engine'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+';globalThis.X={POSES,POSE,ENGINE,WAY,NEUTRAL,FIG,THROUGH,ROUTE}',c);const {POSES,POSE,ENGINE,WAY,NEUTRAL,FIG,THROUGH,ROUTE}=c.X;
+vm.runInContext(['skel','body','figure','poses','words','engine'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+';globalThis.X={POSES,POSE,ENGINE,WAY,NEUTRAL,FIG,THROUGH,ROUTE}',c);const {POSES,POSE,ENGINE,WAY,NEUTRAL,FIG,THROUGH,ROUTE}=c.X;
 const OLD=process.argv[2]==='old',len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const side=(id,s)=>{const m=POSE[id],f=m.s&&s&&s!==m.s;return{A:f?FIG.mirror(m.A):m.A,B:f?FIG.mirror(m.B):m.B,f}};
 const segs=new Map();const add=(n,a,b)=>segs.has(n)||segs.set(n,[a,b]);

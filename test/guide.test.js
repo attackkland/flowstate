@@ -1,7 +1,7 @@
 /* What is said and when: checks the rules the guidance is built on. */
 const fs=require('fs'),vm=require('vm'),D=__dirname+'/../js/';
 const c=vm.createContext({console,document:{},atob:x=>Buffer.from(x,'base64').toString('binary')});
-vm.runInContext("const LANG={k:'vi'},t=(a,b)=>LANG.k==='vi'?a:b,tx=p=>p?p[LANG.k==='vi'?0:1]:'',STORE={s:{main:{bed:'stream',voice:true,talk:2,bl:10}}},AUDIO={talk:()=>STORE.s.main.voice?STORE.s.main.talk:0,secs:x=>String(x).split(/\\s+/).length/2.5+.6},PLAYER={week:()=>ETHICS[0]};"+['body','figure','poses','words','engine','guide'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+";globalThis.X={LANG,STORE,AUDIO,GUIDE,ENGINE,METHODS,KINDS,WORDS,FROM,POSE}",c);
+vm.runInContext("const LANG={k:'vi'},t=(a,b)=>LANG.k==='vi'?a:b,tx=p=>p?p[LANG.k==='vi'?0:1]:'',STORE={s:{main:{bed:'stream',voice:true,talk:2,bl:10}}},AUDIO={talk:()=>STORE.s.main.voice?STORE.s.main.talk:0,secs:x=>String(x).split(/\\s+/).length/2.5+.6},PLAYER={week:()=>ETHICS[0]};"+['skel','body','figure','poses','words','engine','guide'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n')+";globalThis.X={LANG,STORE,AUDIO,GUIDE,ENGINE,METHODS,KINDS,WORDS,FROM,POSE}",c);
 const {LANG,STORE,AUDIO,GUIDE,ENGINE,METHODS,KINDS,WORDS,FROM,POSE}=c.X;let bad=0,n=0;const ok=(x,m)=>{n++;if(!x){bad++;if(bad<25)console.log('FAIL',m)}};
 const claim=/mang thai|pregnan|chữa|trị bệnh|thải độc|giải độc|\bheal|\bcure|detox|toxin/i;
 for(const L of['vi','en']){LANG.k=L;for(const talk of[1,2,3]){STORE.s.main.talk=talk;for(const m in METHODS)for(const mins of METHODS[m].mins)for(let k=0;k<12;k++)for(const from of['',...Object.keys(FROM)]){
