@@ -287,3 +287,17 @@ h1 .tm{display:inline-block;padding-block:6px;margin-block:-6px;line-height:inhe
 /* no photo behind it any more: the Tonight coach button follows the theme like everywhere else */
 #cbtn.top{background:color-mix(in srgb,var(--pan) 70%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 #cbtn.top svg{color:var(--acc)}
+/* the flow ribbon: on the entry screen it is the whole picture; behind Tonight it breathes quietly on the right */
+#hello canvas{opacity:1}
+#hello .msg,#hello h1,#hello p{text-shadow:0 2px 24px rgba(0,0,0,.85)}
+#hello::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 40% at 20% 18%,rgba(0,0,0,.7),transparent 75%)}
+.today.ap.lean{position:relative;isolation:isolate}
+.today.ap.lean>*:not(.rib){position:relative;z-index:1}
+.today.ap.lean .rib{position:absolute;inset:0 0 auto 0;width:100%;height:78%;z-index:0;pointer-events:none;opacity:.72;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
+[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.5}
+@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.lean .rib{height:100%;-webkit-mask:linear-gradient(90deg,transparent 15%,#000 55%);mask:linear-gradient(90deg,transparent 15%,#000 55%)}}
+/* calmer behind the words: the ribbon keeps to the right and fades before the time and the buttons */
+.today.ap.lean .rib{opacity:.5;-webkit-mask:linear-gradient(90deg,transparent 18%,#000 78%),linear-gradient(#000 40%,transparent 92%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 18%,#000 78%),linear-gradient(#000 40%,transparent 92%);mask-composite:intersect}
+[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.3}
+@media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.today.ap.lean .rib{opacity:.6;-webkit-mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%);mask:linear-gradient(90deg,transparent 30%,#000 62%,#000 72%,transparent 96%)}}
+.today.ap.lean .rib{opacity:.68}[data-look=giay] .today.ap.lean .rib,[data-look=sang] .today.ap.lean .rib{opacity:.2}
