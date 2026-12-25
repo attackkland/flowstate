@@ -73,7 +73,7 @@ The same code runs in both places.
 - `js/room.js` and `room/*.jpg`: the night apartment, built and lit in Blender with `tools/room.py` and `tools/city.py`, then packed by `tools/tex.py`.
 - `photos/`: real photos for the sets. Save one as `photos/<set id>.jpg`, then add its id to `PHOTOS` in `js/library.js`.
 - `js/people.js`: several people on one device, each with their own data and an optional PIN. Website only.
-- `js/silk.js` and `silk/`: the band. A length of silk was modelled and lit in Blender (`tools/silk.py`), then packed by `tools/silk_pack.py`: five large pictures for the shapes it rests in, and twenty small ones, with a map of how every thread moves, for when it winds or unwinds. On Tonight the harder the day, the tighter the band; finishing the last set lets it go.
+- `js/flow.js`: the band, a stream of light drawn live on the phone (WebGL2), no pictures. A hard day jams it into a knot at the sore place: light queues above, little gets through below. Holding a finger on Tonight eases it; finishing the last set opens it. `tools/flow_tiles.py` takes the small bands in the journal (`img/flow-*.webp`) from the same drawing.
 - `js/humor.js`: one light line a night, from office, traffic, love and sport. It stays quiet when something hurts, and can be switched off under Me.
 - The app has its own words: last set (hiệp cuối), pulled hard (căng), the knot (nút thắt), let go (buông), the band (dải). Red is kept for the band and the main button.
 - `img/cloth.jpg`: the folds of the clothes, taken from two cloth simulations in Blender (`tools/cloth_sim.py`, `tools/cloth_tex.py`). `js/figure.js` lays them where the pose squeezes or twists the fabric.

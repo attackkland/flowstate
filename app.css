@@ -299,7 +299,7 @@ body:has(#cbtn:not([hidden])) main>.page::after{content:none}
 #hello.quick .pp{animation-delay:.2s}
 body{min-height:100vh;min-height:100dvh}
 
-/* ---- the band, v9. Red means tension: it lives in the silk and in the one main button, nowhere else ---- */
+/* ---- the band, v9. Red means tension: it lives in the stream of light and in the one main button, nowhere else ---- */
 [data-look=than] #nav [aria-current] svg{stroke:var(--ink)}[data-look=than] #cbtn svg,[data-look=than] #cbtn.top svg{color:var(--ink)}
 .knot .rib{z-index:0;-webkit-mask:none!important;mask:none!important;transition:opacity .5s}
 .knot.today.ap .tx::before{content:none!important}
@@ -313,8 +313,6 @@ body{min-height:100vh;min-height:100dvh}
 .knot .two{justify-content:space-between}.knot.ok .two{justify-content:flex-start;gap:24px}
 .knot.today.ap:not(:has(.tm)) h1{max-width:7ch;font-size:clamp(46px,14vw,76px)}
 .knot.go::after{opacity:0;transition:opacity .4s}
-[data-look=reu] .bands i{filter:hue-rotate(78deg) saturate(.45) brightness(1.5)}
-[data-look=hoang] .bands i{filter:hue-rotate(14deg) saturate(.8) brightness(1.25)}
 /* greeting: one name, one true thing about the day */
 #hello::after{background:linear-gradient(rgba(0,0,0,.42),transparent 40%)}#hello::before{content:none}
 #hello h1{font-size:clamp(64px,19vw,120px);letter-spacing:-.035em}#hello>div>.sub{font-size:23px;line-height:1.3;font-weight:500;margin-top:4px;max-width:12em}
@@ -328,17 +326,16 @@ body{min-height:100vh;min-height:100dvh}
 /* seven bands */
 .myw{display:grid;gap:4px}.bands{margin-top:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-decoration:none;color:var(--soft);font-size:13px;font-weight:500;text-align:center}
 .bands span{display:grid;gap:8px}.bands i{display:block;height:148px;border-radius:14px;background-color:var(--pan);background-size:430px 430px;background-repeat:no-repeat}
-.bands .gone i{opacity:.28;filter:saturate(.35)}.bands .next i{opacity:.16;filter:saturate(0)}.bands .now{color:var(--ink);font-weight:700}.bands .now i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.bands .on{color:var(--ink)}
+.bands .gone i{opacity:.34;filter:saturate(.3)}.bands .next i{opacity:.16;filter:saturate(0)}.bands .now{color:var(--ink);font-weight:700}.bands .now i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.bands .on{color:var(--ink)}
 @media(min-width:700px){.bands i{height:220px;background-size:640px 640px}}
 @media(orientation:portrait) and (max-height:740px){.knot .jk{font-size:16px;margin-top:8px}}
 @media(min-width:700px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.knot::after{inset:0;height:auto;background:linear-gradient(90deg,var(--bg) 14%,color-mix(in srgb,var(--bg) 60%,transparent) 42%,transparent 62%)}.knot .jk{max-width:24em}}
 @media(orientation:landscape) and (max-height:560px){.knot .jk{font-size:16px;max-width:17em}.knot .say .ld{font-size:22px}.knot::after{background:linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--bg) 72%,transparent) 60%)}}
 [data-look=than]{--mark:#f7f7f5}[data-look=than] .err{color:#ff7078}
-.bands i{background-size:215px 215px}@media(min-width:700px){.bands i{background-size:320px 320px}}
+.bands i{background-size:cover!important;background-position:50% 50%}[data-look=reu] .bands i{filter:hue-rotate(70deg) saturate(.62) brightness(1.25)}[data-look=hoang] .bands i{filter:hue-rotate(14deg)}
 /* the set is over: nothing left to pull on, so the last button is not red */
 .after .btn.main.calm{background:var(--ink);color:var(--bg)}
-/* the light themes: ink needs paper behind it, so the band begins under the words (silk.js draws the fade) */
-:is([data-look=giay],[data-look=bien]) .bands i{filter:brightness(1.6) saturate(.9)}
+/* the light themes: ink needs paper behind it, so the band begins under the words (flow.js draws the fade) */
 @media(orientation:portrait){:is([data-look=giay],[data-look=bien]) .knot::after{height:42%}}
 @media(min-width:700px) and (min-height:561px){:is([data-look=giay],[data-look=bien]) .knot .tp .ic{background:var(--pan)}}
 @media(max-width:360px){.knot .two{gap:10px}.knot .two .lnk{font-size:14px;padding-inline:2px;white-space:nowrap}}
@@ -346,3 +343,7 @@ body{min-height:100vh;min-height:100dvh}
 /* smooth on a phone: nothing blurs what is behind it while the picture moves, and words arrive by fading, not by coming into focus */
 #cbtn,#cbtn.top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes blurin{from{opacity:0;transform:translateY(8px)}}#hello.bye{filter:none;transform:none;transition:opacity .7s}
+/* the knot carries its own name, right where the light is stuck */
+.knot .nut.pin{display:none}
+@media(orientation:portrait){.knot .say .nut{display:none}.knot .nut.pin{display:grid;gap:1px;position:absolute;z-index:4;left:20px;margin:-12px 0 0;padding:12px 4px;max-width:34%;font:650 19px/1.2 var(--hd);text-decoration:none;color:var(--ink);transition:opacity .4s}.knot .nut.pin small{font-size:14px;font-weight:500;line-height:1.3;color:var(--soft)}[data-look=than] .knot .nut.pin{text-shadow:0 1px 14px rgba(0,0,0,.9)}.knot.go .nut.pin{opacity:0}}
+@media(orientation:portrait){.knot::after{height:41%!important}}
